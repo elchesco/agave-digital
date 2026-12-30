@@ -1,0 +1,89 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { CartelCinetico, CartelLucha, CartelSonidero, VentanaMessenger, Reproductor, CartelVapor, Historieta, Rotulo } from '../src/index.js';
+import { Portada } from './_lib/Portada.jsx';
+
+<Meta title="Bienvenida" />
+
+<Unstyled><Portada /></Unstyled>
+
+# Agave Digital
+
+Agave Digital es la identidad visual de **AWS User Group Jalisco**, y funciona como un programa de tele: **una base fija y una edición distinta en cada meetup**.
+
+- **La base** es lo que nunca cambia: los hexágonos concéntricos del logo en cuatro tintas (naranja, rosa, jacaranda, agave), la letra cinética Monoton para la fecha y el gancho, la barra de cuatro colores y el logo. Con eso cualquier pieza se reconoce como del UG aunque se vea totalmente distinta.
+- **Las ediciones** son la ropa de cada evento: lucha libre, sonidero, Messenger, reproductor MP3, vaporwave con la Minerva, historieta, rótulo de taquería, Día de Muertos. Cada una toma una gráfica popular mexicana o de una época y la cuenta con nuestros datos.
+
+Sirve para todo lo que publicamos: anuncios, recordatorios, reels, historias, recaps, presentaciones y convocatorias.
+
+## Un meetup, ocho ediciones
+
+Todas las ediciones reciben el mismo objeto `evento`, así que el mismo meetup se ve en cualquier edición cambiando solo el componente:
+
+<Unstyled>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, margin: '16px 0 32px' }}>
+    <CartelCinetico escala={0.42} logo="assets/logos/ug-jalisco.png" />
+    <CartelLucha escala={0.42} />
+    <CartelSonidero escala={0.42} />
+    <VentanaMessenger escala={0.42} />
+    <Reproductor escala={0.42} />
+    <CartelVapor escala={0.42} />
+    <Historieta escala={0.42} logo="assets/logos/ug-jalisco.png" />
+    <Rotulo escala={0.42} />
+  </div>
+</Unstyled>
+
+| Edición | Componente | Va bien para |
+|---|---|---|
+| Cinética (la base) | `CartelCinetico` | Cualquier anuncio; la opción por defecto |
+| Lucha libre | `CartelLucha` + `Mascara` | Dos speakers: "función estelar" contra un rival (los bugs, el legacy) |
+| Sonidero | `CartelSonidero` | El día del evento, con mucho ruido en el feed |
+| Messenger | `VentanaMessenger` | Recordatorios y "¿y si vienes?" |
+| Reproductor | `Reproductor` | La agenda, como playlist |
+| Vaporwave | `CartelVapor` | Charlas de nube y arquitectura, con la Minerva |
+| Historieta | `Historieta` | Anunciar un workshop como aventura en capítulos |
+| Rótulo | `Rotulo` | Eventos con comida; la agenda como menú |
+| Día de Muertos | `Calavera`, `PapelPicado`, `CartaLoteria`, `Cempasuchil`, `Sello` | Octubre y noviembre |
+
+### Reglas
+
+- **Una edición por meetup** y nunca la misma que el meetup anterior. Todas las piezas de ese meetup (anuncio, recordatorio, reel, historia, recap) usan su edición.
+- **Siempre va la base**: la barra de cuatro colores abajo (los carteles de edición ya la traen), el logo y al menos un elemento cinético (hexágonos, Monoton o la barra).
+- Las ediciones tienen sus tintas y letras propias y no cambian con el tema; la base sí respeta Noche y Día (botón de pincel en la barra de arriba).
+- Ediciones por construir cuando toque: Escritorio 95, página Geocities, VHS, CD quemado del tianguis, Y2K cromado, insignia hipster, flat con sombra larga y story con stickers.
+
+## Voz
+
+- Español cercano, de Guadalajara ("cáele", "te late", "nos vemos"), con los términos técnicos en inglés (workshop, SDK, speakers).
+- Frases cortas. El dato primero: qué, cuándo, dónde.
+- Emojis en los textos de redes, nunca dentro de los diseños.
+- No prometemos lo que no está confirmado (premios, Kahoot, lugares disponibles).
+
+## Formatos
+
+| Pieza | Tamaño | Notas |
+|---|---|---|
+| Carrusel y post de Instagram | 1080×1350 | Logo UG arriba a la izquierda, logos de sponsors abajo |
+| Reel e historia | 1080×1920 | Nada importante en los 150 px de arriba ni en los 340 px de abajo |
+| LinkedIn y Meetup | 1920×1080 | Texto a la izquierda, fotos o tarjeta a la derecha |
+| Presentación | 16:9 | Plantilla oficial de AWS User Groups LATAM + estos colores |
+
+## Reglas de variación
+
+- **Fijo en todas las piezas**: logo UG, paleta, tipografía, el naranja como acento principal y el rosa como segundo acento.
+- **Cambia en cada meetup**: la edición. Dentro de un meetup cambian la composición y, en video, las transiciones y la música; ningún video repite el estilo del anterior.
+- Los logos de sponsors van solo en las piezas del evento que patrocinan.
+- Las fotos de personas se recortan para que no salgan menores ni quien pidió no aparecer.
+
+## Cómo usarlo en código
+
+```jsx
+import { CartelLucha } from './src/index.js';
+
+<CartelLucha
+  escala={2}               // 1080×1350 listo para exportar
+  rival="EL LEGACY"
+  evento={{ gancho: '¡Es hoy!', dia: '12', mes: 'DIC', fecha: 'Sáb 12 dic', hora: '6:00 PM', lugar: 'SoftServe · Piso 21' }}
+/>
+```
+
+Cada componente tiene su página con controles para probar las props, y el código de cada historia en **Show code**.

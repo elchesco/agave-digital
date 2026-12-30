@@ -1,0 +1,35 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import tokens from '../../src/tokens.json';
+
+<Meta title="Fundamentos/Espaciado y forma" />
+
+# Espaciado y forma
+
+<Unstyled>
+  <div style={{ margin: '24px 0 40px' }}>
+    {tokens.spacing.tokens.map((s) => (
+      <div key={s.name} style={{ display: 'grid', gridTemplateColumns: '120px 70px 1fr', gap: 16, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--hairline)' }}>
+        <code style={{ color: 'var(--ink)' }}>--{s.name}</code>
+        <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}>{s.value}</span>
+        <div>
+          <div style={{ height: 14, width: s.value, background: 'var(--naranja)', borderRadius: 2 }} />
+          <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 6 }}>{s.usage}</div>
+        </div>
+      </div>
+    ))}
+  </div>
+</Unstyled>
+
+## Radios
+
+<Unstyled>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, margin: '24px 0' }}>
+    {tokens.radius.tokens.map((r) => (
+      <div key={r.name} style={{ width: 200 }}>
+        <div style={{ height: 100, background: 'var(--jacaranda)', borderRadius: `var(--${r.name})` }} />
+        <div style={{ fontWeight: 800, marginTop: 12, color: 'var(--ink)' }}><code>--{r.name}</code> <span style={{ fontWeight: 500, color: 'var(--ink-muted)' }}>{r.value}</span></div>
+        <div style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{r.usage}</div>
+      </div>
+    ))}
+  </div>
+</Unstyled>

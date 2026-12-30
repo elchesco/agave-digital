@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200" fill="none" stroke="#9E6BFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<title>Agave circuito</title>
+<path d="M120 186V40"/><path d="M120 186L72 70V46"/><path d="M120 186L168 70V46"/>
+<path d="M120 186L36 104H20"/><path d="M120 186L204 104H220"/>
+<path d="M120 186L58 150H34"/><path d="M120 186L182 150H206"/>
+<path d="M16 186H224"/>
+<g fill="#FF9900" stroke="none"><circle cx="120" cy="36" r="7"/><circle cx="72" cy="42" r="7"/><circle cx="168" cy="42" r="7"/><circle cx="16" cy="104" r="7"/><circle cx="224" cy="104" r="7"/><circle cx="30" cy="150" r="7"/><circle cx="210" cy="150" r="7"/></g>
+</svg>

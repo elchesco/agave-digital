@@ -1,0 +1,43 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { Calavera, Minerva, Cempasuchil, PapelPicado, Hexacinetico } from '../../src/index.js';
+
+<Meta title="Fundamentos/Motivos" />
+
+# Motivos
+
+Uno o dos por pieza, nunca todos. Los motivos con componente se dibujan en vivo; los archivos SVG están en `public/assets/motivos` para usarlos como imagen.
+
+<Unstyled>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 24, margin: '24px 0 40px' }}>
+    {[
+      ['Calavera circuito', 'Calavera de azúcar con ojos hexagonales del logo llenos de cempasúchil, el agave circuito en la frente y la boca como chip. Nuestro ícono todo el año.', <Calavera size={150} />],
+      ['Minerva circuito', 'La Minerva en alambre jacaranda con nodos naranja, escudo hexagonal y la fuente de la glorieta. Para todo lo que diga "Guadalajara".', <Minerva size={130} hud />],
+      ['Cempasúchil', 'La flor en tres anillos de pétalos con centro rosa; en fila es la senda que lleva a la ofrenda.', <Cempasuchil size={110} glow />],
+      ['Agave circuito', 'Las hojas del agave como pistas de circuito con nodos naranja en las puntas.', <img src="assets/motivos/agave-circuito.svg" alt="" style={{ width: 180 }} />],
+      ['Hexágono', 'El contorno del logo UG. Marco de fotos y patrón de fondo a baja opacidad.', <img src="assets/motivos/hexagono.svg" alt="" style={{ width: 130 }} />],
+      ['Talavera pixel', 'El azulejo convertido en un grid de pixeles. Para fondos de tarjetas y patrones.', <img src="assets/motivos/talavera-pixel.svg" alt="" style={{ width: 150 }} />],
+      ['Hexágonos concéntricos', 'La firma cinética de la base, en las cuatro tintas.', <Hexacinetico width={200} height={170} hueco={22} paso={10} grosor={4} />],
+      ['Papel picado', 'Banderitas con calaveras, hexágonos o letras recortadas.', <PapelPicado banderas={3} caida={8} />],
+      ['Foto base', 'La Minerva entre agaves, siempre oscurecida.', <img src="assets/fotos/fondo-gdl-agave.jpg" alt="La Minerva entre agaves" style={{ width: '100%', height: 170, objectFit: 'cover', borderRadius: 10, filter: 'brightness(.7)' }} />],
+    ].map(([t, d, el]) => (
+      <div key={t} style={{ background: 'var(--noche-raised)', border: '1px solid var(--hairline)', borderRadius: 16, padding: 20 }}>
+        <div style={{ height: 190, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{el}</div>
+        <div style={{ fontWeight: 800, fontSize: 17, color: 'var(--ink)', marginTop: 8 }}>{t}</div>
+        <div style={{ fontSize: 13, lineHeight: 1.45, color: 'var(--ink-muted)', marginTop: 6 }}>{d}</div>
+      </div>
+    ))}
+  </div>
+</Unstyled>
+
+En octubre y noviembre la intensidad sube: papel picado, senda de cempasúchil y calaveras en todas las piezas. El resto del año, una calavera o una flor como detalle.
+
+## Logos
+
+<Unstyled>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, margin: '24px 0' }}>
+    <div style={{ background: 'var(--noche-raised)', borderRadius: 16, padding: 24 }}><img src="assets/logos/ug-jalisco.png" alt="AWS User Group Jalisco" style={{ height: 150 }} /></div>
+    <div style={{ background: '#0d0b1f', borderRadius: 16, padding: 24, display: 'flex', alignItems: 'center' }}><img src="assets/logos/aws-blanco.png" alt="AWS" style={{ height: 90 }} /></div>
+  </div>
+</Unstyled>
+
+Los logos de sponsors van solo en las piezas del evento que patrocinan.

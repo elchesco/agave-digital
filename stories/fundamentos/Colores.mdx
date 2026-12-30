@@ -1,0 +1,34 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import tokens from '../../src/tokens.json';
+import { Swatch } from '../_lib/Portada.jsx';
+
+<Meta title="Fundamentos/Colores" />
+
+# Colores
+
+La base usa el tema **Noche**: fondo `noche`, texto `ink`, morado `jacaranda`, acento `naranja` (AWS y cempasúchil) y segundo acento `rosa` (rosa mexicano). Cada muestra enseña el valor en **Noche** (izquierda) y en **Día** (derecha).
+
+- **Una zona naranja y una zona rosa por pieza**, de tamaños distintos: el naranja manda (título clave, botón, flores), el rosa marca (glitch, sello, mejillas de calavera, papel picado).
+- `agave` es el neón: ojos de calavera, agua de la Minerva, bordes de paneles HUD. Un solo elemento con glow por pieza.
+- `jacaranda` para lo que es de marca (hexágonos, el agave circuito, la Minerva); `cantera` es el hueso de las calaveras y el papel de polaroids y cartas.
+- Fotos: siempre con una capa `noche` encima (degradado hacia abajo) para que el texto se lea.
+
+<Unstyled>
+  <div style={{ maxWidth: 860, margin: '24px 0' }}>
+    {tokens.color.tokens.map((c) => <Swatch key={c.name} name={c.name} value={c.value} usage={c.usage} />)}
+  </div>
+</Unstyled>
+
+## Sombras y brillos
+
+<Unstyled>
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 32, margin: '24px 0' }}>
+    {tokens.shadow.tokens.map((s) => (
+      <div key={s.name} style={{ width: 190 }}>
+        <div style={{ height: 110, borderRadius: 16, background: 'var(--noche-raised)', boxShadow: `var(--${s.name})` }} />
+        <div style={{ fontWeight: 800, marginTop: 14, color: 'var(--ink)' }}><code>--{s.name}</code></div>
+        <div style={{ fontSize: 13, color: 'var(--ink-muted)', lineHeight: 1.4 }}>{s.usage}</div>
+      </div>
+    ))}
+  </div>
+</Unstyled>

@@ -1,0 +1,11 @@
+html, body { background: var(--noche); color: var(--ink); font-family: var(--font-display); }
+.sb-show-main.sb-main-centered #storybook-root { padding: 24px; }
+/* Los docs usan las tintas del sistema */
+.sbdocs.sbdocs-wrapper { background: var(--noche); }
+.sbdocs.sbdocs-content { max-width: 1080px; }
+.sbdocs h1, .sbdocs h2, .sbdocs h3 { font-family: var(--font-display); }
+.ag-demo { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+.sbdocs table { border-collapse: collapse; }
+.sbdocs table tr, .sbdocs table tr:nth-of-type(2n) { background: transparent; }
+.sbdocs table tr:nth-of-type(2n) { background: var(--noche-raised); }
+.sbdocs table th, .sbdocs table td { border-color: var(--hairline); color: var(--ink); }

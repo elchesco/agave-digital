@@ -1,0 +1,33 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import tokens from '../../src/tokens.json';
+
+<Meta title="Fundamentos/Tipografía" />
+
+# Tipografía
+
+Montserrat (500 · 700 · 800) para todo. Permanent Marker solo para notas escritas a mano: pies de polaroid, sellos y el "¡Gracias!" de los recaps. **Monoton** es la letra cinética de la base: solo el gancho, la fecha y números grandes. Share Tech Mono para los datos de máquina. Cada edición trae su propia letra y no se usa fuera de ella. Todas son de Google Fonts.
+
+Tamaños pensados para piezas de 1080 px de ancho; en 1920×1080 se usan igual. Cada estilo existe como clase `.t-<estilo>` en `tokens.css`.
+
+<Unstyled>
+  <div style={{ margin: '24px 0' }}>
+    {tokens.type.groups.map((g) => (
+      <section key={g.name} style={{ margin: '0 0 40px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px solid var(--hairline)', paddingBottom: 8, marginBottom: 16, gap: 16 }}>
+          <h3 style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 20, color: 'var(--naranja-text)' }}>{g.name}</h3>
+          <code style={{ fontSize: 12, color: 'var(--ink-muted)' }}>var(--font-{g.family}) · {tokens.type.families[g.family]}</code>
+        </div>
+        {g.styles.map((s) => (
+          <div key={s.name} style={{ display: 'grid', gridTemplateColumns: '170px 1fr', gap: 24, alignItems: 'baseline', padding: '12px 0' }}>
+            <div>
+              <div style={{ fontWeight: 800, color: 'var(--ink)' }}><code>.t-{s.name}</code></div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--ink-muted)' }}>{s.fontSize} · {s.fontWeight}{s.letterSpacing ? ` · ${s.letterSpacing}` : ''}</div>
+              <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 6, lineHeight: 1.4 }}>{s.usage}</div>
+            </div>
+            <div className={`t-${s.name}`} style={{ color: 'var(--ink)', fontSize: `min(${s.fontSize}, 9vw)`, overflowWrap: 'anywhere' }}>{s.sample}</div>
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</Unstyled>

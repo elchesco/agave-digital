@@ -1,0 +1,24 @@
+import { withThemeByDataAttribute } from '@storybook/addon-themes';
+import theme from './theme';
+import '../src/index.js';
+import './preview.css';
+
+/** @type { import('@storybook/react-vite').Preview } */
+const preview = {
+  tags: ['autodocs'],
+  parameters: {
+    layout: 'centered',
+    backgrounds: { disable: true },
+    controls: { expanded: true, sort: 'requiredFirst' },
+    docs: { theme, toc: { headingSelector: 'h2, h3', title: 'En esta página' } },
+    options: {
+      storySort: {
+        order: ['Bienvenida', 'Fundamentos', ['Colores', 'Tipografía', 'Espaciado y forma', 'Motivos'], 'Base', 'Ediciones', 'Muertos y lotería', 'Cyber', 'Piezas'],
+      },
+    },
+  },
+  decorators: [
+    withThemeByDataAttribute({ themes: { Noche: 'dark', 'Día': 'light' }, defaultTheme: 'Noche', attributeName: 'data-theme' }),
+  ],
+};
+export default preview;

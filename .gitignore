@@ -1,0 +1,11 @@
+node_modules/
+storybook-static/
+*.log
+.DS_Store
+# trabajo local
+_src/
+_qa*
+_d_*
+_s*.png
+_v*.png
+_export.cjs
