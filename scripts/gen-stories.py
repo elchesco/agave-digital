@@ -58,7 +58,7 @@ C = [
  ('Ediciones', 'VentanaMessenger', {'escala': 0.75, 'pregunta': '¿y hay pizza o q?'}, {**EVENTO_ARG, 'pregunta': txt('Lo que "tú dices"'), 'mensajes': obj('Reemplaza la conversación')},
   {'Conversación': ({}, None)}, 'centered', None, []),
  ('Ediciones', 'Reproductor', {'escala': 0.75, 'actual': 3}, {**EVENTO_ARG, 'actual': num(0, 4, 1, 'Canción que suena')}, {'Agenda': ({}, None)}, 'centered', None, []),
- ('Ediciones', 'CartelVapor', {'escala': 0.75}, EVENTO_ARG, {'Minerva vaporwave': ({}, None)}, 'centered', None, []),
+ ('Ediciones', 'CartelVapor', {'escala': 0.75, 'logo': LOGO}, EVENTO_ARG, {'Minerva vaporwave': ({}, None), 'Una sola charla': ({'evento': {'nombre': 'Noche de arquitectura', 'gancho': 'Sube a la nube', 'speakers': [{'nombre': 'Axel Espinosa', 'tema': 'Charla · Aurora DSQL'}]}}, None)}, 'centered', None, []),
  ('Ediciones', 'Historieta', {'escala': 0.75, 'logo': LOGO, 'serie': 'LAS AVENTURAS DEL UG', 'dialogo': '¿¡Y si mañana hacemos un agente de IA?!'},
   {**EVENTO_ARG, 'serie': txt(), 'dialogo': txt()}, {'Capítulo': ({}, None)}, 'centered', None, []),
  ('Ediciones', 'Rotulo', {'escala': 0.75, 'logo': LOGO}, {**EVENTO_ARG, 'menu': obj('Hasta 5 renglones; si no lo pones, sale de los speakers')},

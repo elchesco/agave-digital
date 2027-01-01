@@ -20,7 +20,8 @@ const figura = { w: 860, h: 860, ss: 4, zoom: 5.2, linea: 3.6 }, cabeza = { solo
 const jobs = [{ out: 'bicho', q: 2, w: 1500, h: 1060, ss: 3, zoom: 6.6, pan: [0, -0.9], linea: 4.4 },
   { dir: 'sonidero', out: 'dj', q: 3, w: 1300, h: 1150, ss: 3, zoom: 5.7, pan: [0, -0.9], linea: 4.2 },
   { dir: 'sonidero', out: 'bafle', q: 4, w: 520, h: 1100, ss: 3, zoom: 5.6, pan: [0.05, 0], linea: 4.2 },
-  { dir: 'rotulo', out: 'pulpo', q: 5, w: 1560, h: 1120, ss: 3, zoom: 5.6, pan: [0, -0.28], linea: 4.4 }];
+  { dir: 'rotulo', out: 'pulpo', q: 5, w: 1560, h: 1120, ss: 3, zoom: 5.6, pan: [0, -0.28], linea: 4.4 },
+  { dir: 'vapor', out: 'minerva', q: 6, w: 1600, h: 1180, ss: 3, zoom: 6.34, pan: [0, -0.74], linea: 4.5 }];
 for (const [lado, l] of Object.entries(LADOS)) CUERPOS.forEach((c, cuerpo) => {
   const f = { ...figura, ...l, cuerpo };
   for (const [tono, t] of Object.entries(TONOS)) MOTIVOS.forEach((m, mot) => jobs.push({ ...f, ...t, mot, capa: 1, out: `${lado}-${c}-${tono}-${m}` }));

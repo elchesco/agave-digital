@@ -7,6 +7,7 @@ import React from 'react';
 import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
 import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
 import { PUESTO, PULPO } from './rotulo/index.js';
+import { CIUDAD, MINERVA } from './vapor/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -510,28 +511,24 @@ import { PUESTO, PULPO } from './rotulo/index.js';
         h('div', { className: 'ag-rp-pl' }, ag.map(function (t, i) { return h('div', { key: i, className: i === a ? 'on' : null }, (i + 1) + '. ' + t.titulo, h('i', null, t.hora)); })))]);
   }
 
-  /* ---------- Edición Vaporwave ---------- */
-  function agaveSil(x, y, s, cls) {
-    return [[-70, 1], [-45, .9], [-20, 1.1], [0, 1.25], [20, 1.1], [45, .9], [70, 1]].map(function (q, i) {
-      return h('polygon', { key: x + '-' + i, className: cls, points: '-7,0 7,0 0,' + (-60 * q[1]), transform: 'translate(' + x + ' ' + y + ') scale(' + s + ') rotate(' + q[0] + ')' });
-    });
-  }
+  /* ---------- Edición Vaporwave (caricatura retrofuturista) ---------- */
   function CartelVapor(p) {
-    var e = ev(p), sp = e.speakers.slice(0, 2);
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var ventanas = sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim().replace(/^./, up), d: t.concat('AWS User Group Jalisco').join(' · ') }];
+    var ancho = ventanas.length > 1 ? 222 : 470;
     return Lienzo(p, 'ag-vp', [
-      h('div', { key: 's', className: 'ag-vp-sun' }),
-      h('svg', { key: 'a', className: 'ag-vp-ag', width: 540, height: 675 }, agaveSil(56, 446, 1.5, 'ag-vp-a1'), agaveSil(484, 446, 1.8, 'ag-vp-a1'), agaveSil(140, 446, .9, 'ag-vp-a2')),
-      h('div', { key: 'f', className: 'ag-vp-floor' }),
-      h(MinervaGlyph, { key: 'm', hud: true, className: 'ag-vp-min' }),
-      h('div', { key: 1, className: 'ag-vp-wide', style: { top: 34 } }, 'AWS · UG · JALISCO'),
-      sp.map(function (s, i) {
-        return h('div', { key: 'w' + i, className: 'ag-vp-win', style: i ? { right: 22, top: 300 } : { left: 26, top: 78 } },
-          h('div', { className: 'ag-vp-wt' }, h('span', null, s.tema.split('·').pop().trim().toLowerCase().replace(/\s+/g, '_') + (i ? '.txt' : '.exe')), h('span', null, 'x')),
-          h('div', { className: 'ag-vp-wb' }, s.tema, h('br'), h('b', null, s.nombre)));
-      }),
-      h('div', { key: 2, className: 'ag-vp-t' }, e.gancho),
-      h('div', { key: 3, className: 'ag-vp-wide', style: { top: 582 } }, up(e.nombre)),
-      h('div', { key: 4, className: 'ag-vp-d' }, up([e.fecha, e.hora, e.lugar].join(' · ')))]);
+      h('img', { key: 'z', className: 'ag-vp-ciudad', src: CIUDAD, alt: '' }),
+      h('div', { key: 1, className: 'ag-vp-top' }, 'AWS USER GROUP JALISCO'),
+      h('img', { key: 'm', className: 'ag-vp-min', src: MINERVA, alt: 'La Minerva como androide, con lanza de neón, escudo de hexágonos y una lechuza, sobre la glorieta flotante' }),
+      h(Renglon, { key: 2, className: 'ag-vp-t', ancho: 470, max: 68 }, e.gancho),
+      h(Renglon, { key: 3, className: 'ag-vp-n', ancho: 380, max: 16 }, up(e.nombre)),
+      h('div', { key: 4, className: 'ag-vp-vs' }, ventanas.map(function (v, i) {
+        return h('div', { key: i, className: cx('ag-vp-win', i && 'ag-vp-w2') },
+          h('div', { className: 'ag-vp-wt' }, h(Renglon, { ancho: ancho - 62, max: 17 }, v.n.toLowerCase().replace(/\s+/g, '_') + (i ? '.txt' : '.exe')), h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, '×')),
+          h('div', { className: 'ag-vp-wb' }, h(Renglon, { className: 'ag-vp-wn', ancho: ancho, max: 23 }, v.n), h(Renglon, { className: 'ag-vp-wd', ancho: ancho, max: 13 }, v.d)));
+      })),
+      h(Pie, { key: 5, e: e, logo: p.logo })]);
   }
 
   /* ---------- Edición Historieta ---------- */
