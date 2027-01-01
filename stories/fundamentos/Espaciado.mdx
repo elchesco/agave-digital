@@ -8,7 +8,7 @@ import tokens from '../../src/tokens.json';
 <Unstyled>
   <div style={{ margin: '24px 0 40px' }}>
     {tokens.spacing.tokens.map((s) => (
-      <div key={s.name} style={{ display: 'grid', gridTemplateColumns: '120px 70px 1fr', gap: 16, alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--hairline)' }}>
+      <div key={s.name} className="ag-esp">
         <code style={{ color: 'var(--ink)' }}>--{s.name}</code>
         <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-muted)' }}>{s.value}</span>
         <div>
