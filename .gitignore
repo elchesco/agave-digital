@@ -9,3 +9,6 @@ _d_*
 _s*.png
 _v*.png
 _export.cjs
+_int_*
+_dbg*
+_qa_*

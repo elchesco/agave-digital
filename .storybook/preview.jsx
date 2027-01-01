@@ -13,7 +13,7 @@ const preview = {
     docs: { theme, toc: { headingSelector: 'h2, h3', title: 'En esta página' } },
     options: {
       storySort: {
-        order: ['Bienvenida', 'Fundamentos', ['Colores', 'Tipografía', 'Espaciado y forma', 'Motivos'], 'Base', 'Ediciones', 'Muertos y lotería', 'Cyber', 'Piezas'],
+        order: ['Bienvenida', 'Fundamentos', ['Colores', 'Tipografía', 'Espaciado y forma', 'Motivos'], 'Base', 'Ediciones', 'Muertos y lotería', 'Cyber', 'Piezas', '3D', ['Introducción', 'Base', 'Posada', 'Composiciones']],
       },
     },
   },

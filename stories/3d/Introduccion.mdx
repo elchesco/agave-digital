@@ -1,0 +1,106 @@
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { HexCinetico3D, Pinata3D } from '../../src/3d/index.js';
+
+<Meta title="3D/Introducción" />
+
+# Agave Digital en 3D
+
+Las piezas visuales del UG se hacen en 3D real: geometría, luz y cámara de verdad, no efectos planos que lo imitan. Esta sección junta las piezas que ya existen como componentes de React hechos con three.js. Se pueden mover, cambiar desde los controles y bajar como PNG o video directo para redes.
+
+<Unstyled>
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, margin: '24px 0 32px' }}>
+    <HexCinetico3D logo="assets/logos/ug-jalisco.png" movimiento="respira" etiqueta="Base: hexágonos del logo en 3D con la insignia al centro" />
+    <Pinata3D logo="assets/logos/ug-jalisco.png" aspecto="1/1" etiqueta="Edición Posada: piñata de siete picos con el logo del UG" />
+  </div>
+</Unstyled>
+
+## Base y ediciones, también en 3D
+
+El 3D sigue el mismo modelo que el resto de la guía: **una base fija y una edición distinta por meetup**.
+
+| Grupo | Piezas | Para qué |
+|---|---|---|
+| Base | `Insignia3D`, `HexCinetico3D`, `TunelHex3D`, `Texto3D` | Lo que se reconoce como del UG en cualquier video: el logo, los hexágonos en cuatro tintas, la fecha en Monoton |
+| Edición Posada | `Pinata3D`, `Guirnalda3D`, `PapelPicado3D`, `Nochebuena3D` | Diciembre: la felicitación navideña y la posada del grupo |
+| Composiciones | `FechaTunel3D`, `Posada3D` | Escenas completas armadas con `componer`, listas para bajar |
+
+Cada edición nueva puede traer su propio juego de piezas 3D (un ring de lucha, una bocina de sonidero, una ventana de Messenger flotando) sobre la misma base.
+
+## Reglas
+
+- **Las mismas tintas.** Naranja, rosa, jacaranda y agave en ese orden en los hexágonos. Los colores de edición (rojo de nochebuena, amarillo de piñata) solo viven en su edición.
+- **Solo brilla lo que es luz.** Foquitos, neón, aros del túnel y texto con `brillo`. Lo demás es material: papel, cartón, metal.
+- **La cámara casi no se mueve.** Un vaivén de mano y ya. El movimiento lo llevan las piezas.
+- **Fondo noche o estrellas.** Las escenas 3D no usan el tema Día: se ven igual en los dos.
+- **Tipografía real.** El texto 3D usa las mismas fuentes que la guía (Monoton para fechas, Montserrat 800 para títulos) y Lobster solo en la edición Posada.
+- **Sponsors solo en su evento.** Los logos de sponsors no van dentro de las piezas 3D de la base; se agregan encima en las piezas del evento que patrocinan.
+- **Cada video se ve distinto.** Cambia la pieza protagonista, el movimiento y la música de un video a otro.
+
+## Bajar para redes
+
+Con `descargable` aparecen dos botones en la esquina:
+
+| Botón | Qué baja | Tamaño |
+|---|---|---|
+| PNG | El cuadro que se ve | Lado corto de 2160 px (2× lo de Instagram) |
+| Video | Un ciclo completo de la animación | Lado corto de 1080 px, 30 fps. MP4 en Chrome y Safari recientes, WebM en los demás |
+
+Usa `aspecto` para el formato: `4/5` para post de Instagram (1080×1350), `9/16` para reel e historia, `1/1` para avatar o post cuadrado y `16/9` para LinkedIn y Meetup.
+
+## Accesibilidad y rendimiento
+
+- Si el sistema tiene **reducir movimiento**, la escena muestra un cuadro fijo y un botón **Animar**.
+- `etiqueta` es el texto alternativo de la escena para lectores de pantalla. Descríbela como una imagen.
+- La animación se pausa sola cuando la escena no está en pantalla.
+- Cada escena abre un contexto WebGL. Los navegadores aguantan unos 16 por página: no pongas más de 6 u 8 escenas juntas.
+- Sin WebGL se muestra un aviso en lugar de la escena.
+
+## Cómo usarlo en código
+
+El 3D se importa aparte para no cargar three.js donde no se usa:
+
+```jsx
+import { Pinata3D, FechaTunel3D } from './src/3d/index.js';
+
+<Pinata3D logo="assets/logos/ug-jalisco.png" aspecto="4/5" descargable />
+<FechaTunel3D fecha="12 DIC" aspecto="9/16" />
+```
+
+Para una escena propia, junta piezas con `componer`. Cada elemento lleva su posición y escala:
+
+```jsx
+import { Escena3D, componer, hexCinetico, texto } from './src/3d/index.js';
+
+const escena = componer([
+  [hexCinetico({ movimiento: 'escalera' }), { y: 80 }],
+  [texto({ texto: '12 DIC', fuente: 'monoton', tamano: 140 }), { y: -330, z: 120 }],
+], { encuadre: { ancho: 1000, alto: 1100 } });
+
+<Escena3D pieza={escena} aspecto="4/5" descargable />
+```
+
+`tiempo` fija un instante y la escena no anima. Cada pieza se dibuja igual para el mismo `t`, así que un script con Playwright puede grabar cuadro por cuadro a cualquier resolución, con el mismo método que el video de Navidad.
+
+## Crear una pieza nueva
+
+Una pieza es una función que recibe opciones y regresa otra función que arma la escena:
+
+```js
+export function miPieza({ color = '#ff9900' } = {}) {
+  return (ctx) => {
+    const objeto = new ctx.THREE.Group();
+    const caja = new ctx.THREE.Mesh(new ctx.THREE.BoxGeometry(200, 200, 200), ctx.mat(color));
+    objeto.add(caja);
+    return {
+      objeto,                              // lo que se agrega a la escena
+      encuadre: { ancho: 500, alto: 500 }, // lo que la cámara debe mostrar completo
+      bloom: 0.3,                          // resplandor sugerido
+      poster: 1.5,                         // segundo para el cuadro fijo
+      duracion: 6,                         // segundos de un ciclo (para el video)
+      actualizar(t) { caja.rotation.y = t; },
+    };
+  };
+}
+```
+
+`ctx` trae `THREE`, `mat(color)`, `textura(ancho, alto, dibujar)` para texturas de canvas, `cargarTextura(url)` y `invalidar()` para pedir un cuadro nuevo cuando algo carga. Las piezas pueden además declarar `acciones` (botones como **¡Dale!**) y responderlas en `accion(id, t)`.
