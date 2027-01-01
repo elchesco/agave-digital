@@ -10,3 +10,31 @@ html, body { background: var(--noche); color: var(--ink); font-family: var(--fon
 .sbdocs table tr:nth-of-type(2n) { background: var(--noche-raised); }
 .sbdocs table th, .sbdocs table td { border-color: var(--hairline); color: var(--ink); }
 .sbdocs li code, .sbdocs p code { white-space: normal; overflow-wrap: anywhere; }
+.ag-esp { display: grid; grid-template-columns: 120px 70px 1fr; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+/* Las escenas 3D se encogen al ancho disponible, y lo que no cabe se desliza sin perder la orilla izquierda. */
+.sbdocs .docs-story > * { max-width: 100%; }
+
+@media (max-width: 680px) {
+  .sbdocs.sbdocs-wrapper { padding: 32px 16px; }
+  .sbdocs .docs-story { padding: 20px 8px; }
+
+  /* Tabla de props: cada prop se apila y su control usa todo el ancho. La clase repetida le gana a los estilos de Storybook. */
+  .sbdocs .docblock-argstable.docblock-argstable, .sbdocs .docblock-argstable.docblock-argstable :is(thead, tbody, tbody > tr, tbody > tr > td) { display: block; }
+  .sbdocs .docblock-argstable.docblock-argstable thead > tr { display: flex; justify-content: space-between; }
+  .sbdocs .docblock-argstable.docblock-argstable thead > tr > th { width: auto; padding: 8px 0; }
+  .sbdocs .docblock-argstable.docblock-argstable thead > tr > th:last-child { padding-right: 36px; }
+  .sbdocs .docblock-argstable.docblock-argstable tbody > tr { padding: 14px 0; background: none; border-top: 1px solid var(--hairline); }
+  .sbdocs .docblock-argstable.docblock-argstable tbody > tr > td { width: auto; padding: 0 !important; background: none; border: 0; border-radius: 0; }
+  .sbdocs .docblock-argstable.docblock-argstable tbody > tr > td:nth-child(4) { margin-top: 10px; }
+  .sbdocs .docblock-argstable.docblock-argstable tr > :is(th:nth-child(2), th:nth-child(3), td:nth-child(3), td[colspan="3"]) { display: none; }
+
+  .sbdocs table:not(.docblock-argstable) { display: block; max-width: 100%; overflow-x: auto; font-size: 13px; }
+  .sbdocs table:not(.docblock-argstable) :is(th, td) { padding: 6px; }
+  .sbdocs table:not(.docblock-argstable) code { font-size: 11px; padding-inline: 3px; }
+
+  .ag-esp { grid-template-columns: 1fr auto; gap: 8px 16px; }
+  .ag-esp > :last-child { grid-column: 1 / -1; min-width: 0; }
+}
+@media (max-width: 480px) {
+  .sbdocs .docs-story .ag-lz { zoom: .7; }
+}
