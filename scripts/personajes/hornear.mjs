@@ -19,7 +19,8 @@ const figura = { w: 860, h: 860, ss: 4, zoom: 5.2, linea: 3.6 }, cabeza = { solo
 // La piel y la trenza van en capas aparte: así cualquier máscara combina con cualquier persona sin hornear todas las mezclas.
 const jobs = [{ out: 'bicho', q: 2, w: 1500, h: 1060, ss: 3, zoom: 6.6, pan: [0, -0.9], linea: 4.4 },
   { dir: 'sonidero', out: 'dj', q: 3, w: 1300, h: 1150, ss: 3, zoom: 5.7, pan: [0, -0.9], linea: 4.2 },
-  { dir: 'sonidero', out: 'bafle', q: 4, w: 520, h: 1100, ss: 3, zoom: 5.6, pan: [0.05, 0], linea: 4.2 }];
+  { dir: 'sonidero', out: 'bafle', q: 4, w: 520, h: 1100, ss: 3, zoom: 5.6, pan: [0.05, 0], linea: 4.2 },
+  { dir: 'rotulo', out: 'pulpo', q: 5, w: 1560, h: 1120, ss: 3, zoom: 5.6, pan: [0, -0.28], linea: 4.4 }];
 for (const [lado, l] of Object.entries(LADOS)) CUERPOS.forEach((c, cuerpo) => {
   const f = { ...figura, ...l, cuerpo };
   for (const [tono, t] of Object.entries(TONOS)) MOTIVOS.forEach((m, mot) => jobs.push({ ...f, ...t, mot, capa: 1, out: `${lado}-${c}-${tono}-${m}` }));
@@ -48,7 +49,10 @@ for (const j of jobs.filter((x) => x.out.includes(process.argv[2] || ''))) {
     g.uniform2f(u(P1, 'uRes'), w, h); g.uniform1i(u(P1, 'uQ'), j.q || 0); g.uniform1i(u(P1, 'uMot'), j.mot || 0); g.uniform1i(u(P1, 'uPose'), j.pose || 0); g.uniform1i(u(P1, 'uSolo'), j.solo || 0); g.uniform1i(u(P1, 'uCuerpo'), j.cuerpo || 0); g.uniform1i(u(P1, 'uTrenza'), j.trenza || 0); g.uniform3f(u(P1, 'uPiel'), ...cols[3]); g.uniform1f(u(P1, 'uYaw'), j.yaw ?? .4); g.uniform1f(u(P1, 'uZoom'), j.zoom || 5); g.uniform2f(u(P1, 'uPan'), ...(j.pan || [0, -1.2])); g.uniform3f(u(P1, 'uBase'), ...cols[0]); g.uniform3f(u(P1, 'uTrim'), ...cols[1]); g.uniform3f(u(P1, 'uSuit'), ...cols[2]);
     g.enable(g.SCISSOR_TEST); const T = 256; for (let y = 0; y < h; y += T) for (let x = 0; x < w; x += T) { g.scissor(x, y, T, T); g.drawArrays(g.TRIANGLES, 0, 3); g.finish(); }
     g.disable(g.SCISSOR_TEST); g.bindFramebuffer(g.FRAMEBUFFER, null); g.useProgram(P2); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tC); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tA); g.uniform1i(u(P2, 'tC'), 0); g.uniform1i(u(P2, 'tA'), 1); g.uniform2f(u(P2, 'uRes'), w, h); g.uniform1i(u(P2, 'uCapa'), j.capa || 0); g.uniform1f(u(P2, 'uR'), (j.linea || 4) * SS * W / j.w); g.drawArrays(g.TRIANGLES, 0, 3); g.finish();
-    const d = document.createElement('canvas'); d.width = W; d.height = H; const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H); return d.toDataURL('image/webp', 0.92);
+    const d = document.createElement('canvas'); d.width = W; d.height = H; const x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, W, H);
+    // Con la GPU saturada el contexto se pierde y el lienzo queda vacío: mejor tronar que pisar el arte bueno.
+    if (g.isContextLost() || !x.getImageData(0, 0, W, H).data.some((v, i) => i % 4 === 3 && v)) throw new Error(`${j.out} salió vacío; vuelve a correrlo solo`);
+    return d.toDataURL('image/webp', 0.92);
   }, { s1, s2, W, H, SS, j, cols: [j.base || '#E5397F', j.trim || '#FFF1CF', j.suit || '#3A2A66', j.piel || '#E39966'].map(hex) });
   writeFileSync(aqui(`../../src/${j.dir || 'lucha'}/${j.out}.webp`), Buffer.from(url.split(',')[1], 'base64'));
   console.log(j.out);

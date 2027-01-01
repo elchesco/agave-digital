@@ -6,6 +6,7 @@
 import React from 'react';
 import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
 import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
+import { PUESTO, PULPO } from './rotulo/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -546,19 +547,27 @@ import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
       h('div', { key: 5, className: 'ag-hi-foot' }, h('div', null, 'CONTINUARÁ...', h('br'), h('span', null, up([e.fecha, e.hora, e.lugar].join(' · ')))), h(LogoUG, { logo: p.logo, size: 54 }))]);
   }
 
-  /* ---------- Edición Rótulo ---------- */
+  /* ---------- Edición Rótulo (caricatura retrofuturista) ---------- */
   function Rotulo(p) {
-    var e = ev(p);
-    var menu = p.menu || e.speakers.map(function (s) { return s.tema.split('·').shift().trim() + ': ' + s.tema.split('·').pop().trim(); }).concat(e.extras.map(function (x) { return x; }));
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var platos = p.menu ? p.menu.slice(0, 5).map(function (x) { return { n: x }; })
+      : sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim(), d: t.concat('AWS User Group Jalisco').join(' · ') }];
     return Lienzo(p, 'ag-ro', [
-      h('div', { key: 's', className: 'ag-ro-sign' },
-        h('div', { className: 'ag-ro-k' }, e.nombre),
-        h('div', { className: 'ag-ro-t' }, up(e.gancho)),
-        h('div', { className: 'ag-ro-ab' }, 'ABIERTO DESDE LAS ' + up(e.hora)),
-        h(CalaveraGlyph, { className: 'ag-ro-cal' }), h(CempasuchilGlyph, { className: 'ag-ro-cem' })),
-      h('div', { key: 'm', className: 'ag-ro-mt' }, '~ Menú del día ~'),
-      h('div', { key: 'l', className: 'ag-ro-menu' }, menu.slice(0, 5).map(function (x, i) { return h('div', { key: i }, x, h('i'), h('b', null, '$0')); })),
-      h('div', { key: 'f', className: 'ag-ro-foot' }, up(e.lugar + ' · se aceptan disfraces'), h('br'), h('span', null, e.cta.replace(/^Regístrate/, 'aparta tu lugar')))]);
+      h('img', { key: 'z', className: 'ag-ro-puesto', src: PUESTO, alt: '' }),
+      h(Renglon, { key: 1, className: 'ag-ro-k', ancho: 210, max: 23 }, e.nombre),
+      h(Renglon, { key: 2, className: 'ag-ro-t', ancho: 462, max: 44 }, up(e.gancho)),
+      h('div', { key: 3, className: 'ag-ro-ab' }, h(Renglon, { ancho: 72, max: 16 }, 'ABIERTO'), h(Renglon, { ancho: 72, max: 19 }, up(e.hora))),
+      h('img', { key: 'p', className: 'ag-ro-pulpo', src: PULPO, alt: 'Pulpo taquero con gorro y mandil: corta del trompo, sirve tacos y teclea en su laptop' }),
+      h('div', { key: 4, className: cx('ag-ro-menu', p.menu && 'ag-ro-lista') },
+        h('div', { className: 'ag-ro-mt' }, h('span', null, 'Menú del día')),
+        platos.map(function (x, i) {
+          return h('div', { key: i, className: 'ag-ro-pl' },
+            h('div', { className: 'ag-ro-r' }, h(Renglon, { ancho: 410, max: p.menu ? 16 : 23 }, p.menu ? x.n : up(x.n)), h('i'), h('b', null, '$0')),
+            x.d ? h(Renglon, { className: 'ag-ro-d', ancho: 410, max: 12.5 }, x.d) : null);
+        }),
+        !p.menu && e.extras.length ? h(Renglon, { className: 'ag-ro-x', ancho: 490, max: 13 }, 'De cortesía: ' + e.extras.join(' · ')) : null),
+      h(Pie, { key: 5, e: e, logo: p.logo })]);
   }
 
 export {
