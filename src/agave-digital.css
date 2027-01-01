@@ -246,8 +246,11 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,va
 /* ================= EDICIONES =================
    Cada edición es un cartel 540×675 con sus propias tintas y letras (una época o gráfica popular),
    pero conserva la paleta, el logo y la barra de cuatro colores. Sus colores son fijos: no cambian con el tema. */
-/* Lucha libre: caricatura retrofuturista (color plano, una sombra, línea oscura pareja) */
+/* Compartido por las ediciones en caricatura (color plano, una sombra, línea oscura pareja) */
 .ag-rg{white-space:nowrap;line-height:1}.ag-rg span{display:inline-block}
+.ag-pie{position:absolute;left:0;right:0;bottom:7px;height:50px;padding:0 14px;background:var(--pie,#ffd23f);color:#180e22;border-top:3.5px solid #180e22;display:flex;align-items:center;gap:14px;z-index:4}
+.ag-pie-cuando{width:236px}.ag-pie-donde{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-family:var(--font-display);font-weight:800}
+/* Lucha libre: caricatura retrofuturista (color plano, una sombra, línea oscura pareja) */
 .ag-lu{background:#201036;color:#fff1cf;font-family:var(--font-lucha);--linea:#180e22}
 .ag-lu img{display:block;max-width:none}.ag-lu>img,.ag-lu>svg{position:absolute}
 .ag-lu-arena{left:0;top:0;width:540px;height:675px}
@@ -259,7 +262,7 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,va
 .ag-lu-cuerdas{left:0;top:372px}.ag-lu-c0{fill:none;stroke:var(--linea);stroke-width:10}
 .ag-lu-c-naranja,.ag-lu-c-rosa,.ag-lu-c-jacaranda,.ag-lu-c-agave{fill:none;stroke-width:5}
 .ag-lu-c-naranja{stroke:#ff9900}.ag-lu-c-rosa{stroke:#ff2e93}.ag-lu-c-jacaranda{stroke:#9e6bff}.ag-lu-c-agave{stroke:#2ee6c5}
-.ag-lu-l{width:360px;height:360px}.ag-lu-izq{left:-24px;top:162px}.ag-lu-der{left:238px;top:162px}.ag-lu-solo .ag-lu-izq{left:-8px}
+.ag-lu-l{position:absolute;width:360px;height:360px}.ag-lu-l img{position:absolute;inset:0;width:100%;height:100%}.ag-lu-izq{left:-24px;top:162px}.ag-lu-der{left:238px;top:162px}.ag-lu-solo .ag-lu-izq{left:-8px}
 .ag-lu-placas{position:absolute;left:12px;right:12px;top:486px;display:flex;gap:10px}
 .ag-lu-placa{flex:1;min-width:0;height:62px;border:3.5px solid var(--linea);border-radius:12px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-top:4px;box-shadow:0 4px 0 var(--linea)}
 .ag-lu-p-rosa{background:#d62b70}.ag-lu-p-jacaranda{background:#6a43c6}.ag-lu-p-agave{background:#137a6f}.ag-lu-p-naranja{background:#c25f0a}
@@ -267,23 +270,24 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,va
 .ag-lu-vs{position:absolute;left:20px;right:20px;top:553px;height:46px;display:flex;align-items:center;justify-content:center;gap:12px;color:#ffd23f}.ag-lu-vs .ag-rg{line-height:.9}
 .ag-lu-vs>span{font-size:28px;color:#ff6b5a}
 .ag-lu-lema{position:absolute;left:0;right:0;top:600px;text-align:center;font-family:var(--font-display);font-weight:800}.ag-lu-lema span{letter-spacing:.06em}
-.ag-lu-foot{position:absolute;left:0;right:0;bottom:7px;height:50px;padding:0 14px;background:#ffd23f;color:#180e22;border-top:3.5px solid var(--linea);display:flex;align-items:center;gap:14px}
-.ag-lu-cuando{width:236px}.ag-lu-donde{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-family:var(--font-display);font-weight:800}
 /* Máscara */
-.ag-ms{display:inline-block;height:auto}
-/* Sonidero */
-.ag-so{background:#ffe600;color:#140f2e;font-family:var(--font-cartel)}
-.ag-so-rays{position:absolute;inset:-200px;background:repeating-conic-gradient(from 0deg at 50% 46%,#ff2e93 0 7deg,#ff9900 7deg 14deg)}
-.ag-so-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,#fff36a 0,#ffe600 26%,transparent 60%)}
-.ag-so-strip{position:absolute;left:0;right:0;background:#140f2e;color:#ffe600;text-align:center;letter-spacing:.05em}
-.ag-so-top{top:0;padding:8px 0 6px;font-size:20px}.ag-so-date{bottom:37px;padding:8px 0 4px;font-size:27px;color:#fff}.ag-so-extra{bottom:7px;padding:5px 0;font-size:17px;background:#ff2e93;color:#140f2e}
-.ag-so-star{position:absolute;right:6px;top:40px;width:128px;height:128px;background:#2ee6c5;transform:rotate(12deg);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--font-sonidero);font-size:21px;line-height:.95;padding:0 18px}
-.ag-so-t1{position:absolute;left:0;right:0;top:128px;text-align:center;font-family:'Bungee Shade',var(--font-sonidero);font-size:72px;line-height:.9;color:#5b2bd6}
-.ag-so-t2{position:absolute;left:0;right:0;top:268px;text-align:center;font-family:var(--font-sonidero);font-size:58px;line-height:.95;color:#2ee6c5;-webkit-text-stroke:6px #140f2e;paint-order:stroke fill;text-shadow:1px 1px 0 #140f2e,2px 2px 0 #140f2e,3px 3px 0 #140f2e,4px 4px 0 #140f2e,5px 5px 0 #140f2e,6px 6px 0 #140f2e,7px 7px 0 #140f2e,8px 8px 0 #140f2e}
-.ag-so-box{position:absolute;left:28px;right:28px;top:404px;background:#fff;border:4px solid #140f2e;box-shadow:8px 8px 0 #140f2e;padding:10px 14px;text-align:center}
-.ag-so-k{font-family:var(--font-letrero);font-size:18px;color:#ff2e93}.ag-so-n{font-size:30px;line-height:1.05;text-transform:uppercase;margin-top:4px}
-.ag-so-r{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.08em;color:#6b35e8}
-.ag-so-cal{position:absolute;width:86px;bottom:72px}.ag-so-cal-l{left:20px;transform:rotate(-10deg)}.ag-so-cal-r{right:20px;transform:rotate(10deg)}
+.ag-ms{display:inline-block;position:relative;aspect-ratio:3/4}.ag-ms img{position:absolute;inset:0;width:100%;height:100%}
+/* Sonidero: robot DJ en la plaza */
+.ag-so{background:#061e2e;color:#fff;font-family:var(--font-sonidero);--linea:#180e22;--pie:#ff5aa5}
+.ag-so img{display:block;max-width:none}.ag-so>img{position:absolute}.ag-so-plaza{left:0;top:0;width:540px;height:675px}
+.ag-so-top{position:absolute;left:0;right:0;top:0;height:30px;display:flex;align-items:center;justify-content:center;background:var(--linea);color:#ffd23f;font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.2em}
+.ag-so-t1{position:absolute;left:0;right:0;top:34px;height:62px;display:flex;align-items:center;justify-content:center;color:#ffd23f}
+.ag-so-t1 span{-webkit-text-stroke:.13em var(--linea);paint-order:stroke fill;text-shadow:0 .09em 0 var(--linea)}
+.ag-so-t2{position:absolute;left:50%;top:96px;transform:translateX(-50%) rotate(-1.5deg);height:42px;padding:0 16px;display:flex;align-items:center;background:#e5397f;border:3.5px solid var(--linea);border-radius:10px;box-shadow:0 4px 0 var(--linea)}
+.ag-so-bafle{width:154px;top:158px}.ag-so-izq{left:-16px}.ag-so-der{right:-16px;transform:scaleX(-1)}
+.ag-so-dj{left:55px;top:134px;width:430px}
+.ag-so-star{position:absolute;right:4px;top:118px;width:118px;height:118px;transform:rotate(9deg);color:#180e22}
+.ag-so-star i{position:absolute;inset:0;background:var(--linea)}.ag-so-star i.b{inset:5px;background:#2ee6c5}
+.ag-so-star div{text-align:center}.ag-so-star>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.ag-so-publico{left:0;top:440px;width:540px}
+.ag-so-gente{position:absolute;left:0;right:0;top:501px;height:117px;background:#061e2e;border-top:3.5px solid var(--linea);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.ag-so-k{font-family:var(--font-display);font-weight:800;font-size:11px;line-height:1.1;letter-spacing:.16em;color:#ff8fc2}
+.ag-so-sp{display:flex;flex-direction:column;gap:2px}.ag-so-r{font-family:var(--font-display);font-weight:800;color:#7ff0dc}
 /* Messenger */
 .ag-ms-bg{background:linear-gradient(160deg,#9e6bff,#2a1666);font-family:Tahoma,Verdana,'Liberation Sans',Arial,sans-serif;font-size:14px;color:#140f2e}
 .ag-me-w{position:absolute;left:26px;top:28px;width:488px;height:560px;background:#f4f1ff;border:1px solid #2a1666;border-radius:8px 8px 4px 4px;box-shadow:0 12px 30px rgba(0,0,0,.4);overflow:hidden}

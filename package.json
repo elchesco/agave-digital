@@ -8,7 +8,8 @@
     "tokens": "node scripts/build-tokens.mjs",
     "storybook": "storybook dev -p 6006",
     "exportar": "node scripts/exportar.mjs",
-    "lucha": "node scripts/lucha/hornear.mjs",
+    "revisar": "node scripts/revisar.mjs",
+    "personajes": "node scripts/personajes/hornear.mjs",
     "build-storybook": "npm run tokens && storybook build -o storybook-static && node scripts/postbuild.mjs"
   },
   "devDependencies": {

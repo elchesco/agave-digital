@@ -57,7 +57,7 @@ export declare function Cempasuchil(props: CempasuchilProps): JSX.Element;
 export interface PanelHUDProps { titulo?: string; meta?: string; tono?: 'agave' | 'rosa' | 'jacaranda' | 'naranja'; children?: React.ReactNode; className?: string; style?: React.CSSProperties; }
 export declare function PanelHUD(props: PanelHUDProps): JSX.Element;
 /** Datos de un meetup; todas las ediciones reciben este mismo objeto. */
-export interface Speaker { nombre: string; alias?: string; tema: string; /** Solo CartelLucha: la máscara de esta persona. */ mascara?: { tono?: MascaraProps['tono']; motivo?: MascaraProps['motivo'] }; }
+export interface Speaker { nombre: string; alias?: string; tema: string; /** Solo CartelLucha: cómo se ve su luchador. */ luchador?: { tono?: MascaraProps['tono']; motivo?: MascaraProps['motivo']; cuerpo?: 'fuerte' | 'agil' | 'robusto'; piel?: MascaraProps['piel']; trenza?: boolean }; }
 export interface Evento { nombre: string; gancho: string; dia: string; mes: string; fecha: string; hora: string; lugar: string; ciudad?: string; titulo: string; speakers: Speaker[]; extras: string[]; cta: string; agenda: { hora: string; titulo: string }[]; }
 export declare const EVENTO: Evento;
 /** Props comunes de los carteles de edición (540×675 escalables, con la barra de cuatro tintas). */
@@ -77,10 +77,11 @@ export declare function CartelCinetico(props: CartelProps): JSX.Element;
 export interface CartelLuchaProps extends CartelProps { rival?: string; lema?: string; funcion?: string; }
 export declare function CartelLucha(props: CartelLuchaProps): JSX.Element;
 /** Máscara de luchador inventada para un speaker, en caricatura. */
-export interface MascaraProps { tono?: 'rosa' | 'jacaranda' | 'agave' | 'naranja'; motivo?: 'circuito' | 'hexagono' | 'calavera'; nombre?: string; size?: number; className?: string; }
+export interface MascaraProps { tono?: 'rosa' | 'jacaranda' | 'agave' | 'naranja'; motivo?: 'circuito' | 'hexagono' | 'calavera'; piel?: 'clara' | 'media' | 'morena' | 'oscura'; nombre?: string; size?: number; className?: string; }
 export declare function Mascara(props: MascaraProps): JSX.Element;
-/** Edición sonidero: cartel fluorescente de baile. */
-export declare function CartelSonidero(props: CartelProps): JSX.Element;
+/** Edición sonidero en caricatura retrofuturista: robot DJ en la plaza. */
+export interface CartelSonideroProps extends CartelProps { titular?: string; }
+export declare function CartelSonidero(props: CartelSonideroProps): JSX.Element;
 /** Edición Messenger: la conversación con el UG en un chat de los 2000s. */
 export interface VentanaMessengerProps extends CartelProps { pregunta?: string; mensajes?: ({ de: string; txt: string } | { zumbido: true })[]; }
 export declare function VentanaMessenger(props: VentanaMessengerProps): JSX.Element;

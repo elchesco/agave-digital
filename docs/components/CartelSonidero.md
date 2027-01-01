@@ -1,6 +1,9 @@
 # CartelSonidero
 
-Edición sonidero: cartel fluorescente de baile con rayos rosa y naranja, GRAN MEETUP en letra sombreada, la estrella con el gancho y "con la participación especial de" los speakers.
+Edición sonidero en caricatura retrofuturista: un robot DJ con penacho de agave en su consola, entre torres de bocinas y con la plaza llena.
 
-- Recibe `evento`. El segundo título sale del `nombre` sin la palabra "Meetup".
-- Es la edición más ruidosa: úsala para el día del evento o para un anuncio grande.
+- Recibe `evento`. El título sale del nombre: "Meetup de Halloween" se vuelve GRAN MEETUP / DE HALLOWEEN. `titular` cambia el primer renglón.
+- El `gancho` va en la estrella (¡ES MAÑANA!, ¡ES HOY!): hasta tres palabras cortas.
+- Usa los dos primeros `speakers` con su tema. Sin speakers, anuncia el `titulo` y el `cta`.
+- Va bien para el día del evento, cuando hay mucho ruido en el feed.
+- Para publicarlo: `npm run exportar -- CartelSonidero cartel.png datos.json` saca el PNG de 1080×1350.

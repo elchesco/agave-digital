@@ -5,6 +5,7 @@
  */
 import React from 'react';
 import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
+import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -381,9 +382,7 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
         h(FirmaUG, { logo: p.logo, extra: e.nombre }))]);
   }
 
-  /* ---------- Edición Lucha libre (caricatura retrofuturista) ---------- */
-  var TONOS_MASCARA = ['rosa', 'jacaranda', 'agave', 'naranja'], MOTIVOS = ['circuito', 'hexagono', 'calavera'];
-  function unoDe(v, lista, def) { return lista.indexOf(v) < 0 ? def : v; }
+  /* ---------- Piezas compartidas por las ediciones ---------- */
   // Un renglón que crece hasta llenar `ancho` sin pasar de `max`: un nombre largo se achica en vez de encimarse.
   function Renglon(p) {
     var ref = R.useRef(null), texto = String(p.children);
@@ -401,8 +400,22 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
     }, [texto, p.ancho, p.max]);
     return h('div', { className: cx('ag-rg', p.className), style: { fontSize: p.max } }, h('span', { ref: ref }, texto));
   }
+  // Los datos del meetup, siempre en el mismo lugar: cuándo, dónde y logo. Cada edición le pone su color.
+  function Pie(p) {
+    var e = p.e;
+    return h('div', { className: 'ag-pie' },
+      h('div', { className: 'ag-pie-cuando' }, h(Renglon, { ancho: 232, max: 30 }, up(e.fecha + ' · ' + e.hora))),
+      h('div', { className: 'ag-pie-donde' }, h(Renglon, { ancho: 196, max: 16 }, up(e.lugar)), h(Renglon, { ancho: 196, max: 12 }, [e.ciudad, 'Entrada libre'].concat(e.extras.slice(0, 1)).filter(Boolean).join(' · '))),
+      h(LogoUG, { logo: p.logo, size: 42 }));
+  }
+  function Capas(p) { return p.src.map(function (s) { return h('img', { key: s, src: s, alt: '' }); }); }
+
+  /* ---------- Edición Lucha libre (caricatura retrofuturista) ---------- */
+  var TONOS_MASCARA = ['rosa', 'jacaranda', 'agave', 'naranja'], MOTIVOS = ['circuito', 'hexagono', 'calavera'], PIELES = ['clara', 'media', 'morena', 'oscura'], CUERPOS = ['fuerte', 'agil', 'robusto'];
+  function unoDe(v, lista, def) { return lista.indexOf(v) < 0 ? def : v; }
   function Mascara(p) {
-    return h('img', { className: cx('ag-ms', p.className), src: mascara(unoDe(p.tono, TONOS_MASCARA, 'rosa'), unoDe(p.motivo, MOTIVOS, 'circuito')), style: { width: p.size || 150 }, alt: 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') });
+    return h('span', { className: cx('ag-ms', p.className), style: { width: p.size || 150 }, role: 'img', 'aria-label': 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') },
+      h(Capas, { src: mascara(unoDe(p.tono, TONOS_MASCARA, 'rosa'), unoDe(p.motivo, MOTIVOS, 'circuito'), unoDe(p.piel, PIELES, 'media')) }));
   }
   function Marquesina(p) {
     var focos = [];
@@ -417,8 +430,8 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
   function CartelLucha(p) {
     var e = ev(p), sp = e.speakers.slice(0, 2), defs = [{ tono: 'rosa', motivo: 'circuito' }, { tono: 'jacaranda', motivo: 'hexagono' }];
     var gente = sp.map(function (s, i) {
-      var m = s.mascara || {};
-      return { s: s, tono: unoDe(m.tono, TONOS_MASCARA, defs[i].tono), motivo: unoDe(m.motivo, MOTIVOS, defs[i].motivo), lado: i ? 'der' : 'izq' };
+      var m = s.luchador || {};
+      return { s: s, lado: i ? 'der' : 'izq', tono: unoDe(m.tono, TONOS_MASCARA, defs[i].tono), motivo: unoDe(m.motivo, MOTIVOS, defs[i].motivo), cuerpo: unoDe(m.cuerpo, CUERPOS, 'fuerte'), piel: unoDe(m.piel, PIELES, 'media'), trenza: !!m.trenza };
     });
     return Lienzo(p, cx('ag-lu', gente.length === 1 && 'ag-lu-solo'), [
       h('img', { key: 'a', className: 'ag-lu-arena', src: ARENA, alt: '' }),
@@ -428,7 +441,7 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
         var d = 'M-6 ' + (10 + i * 27) + 'Q270 ' + (24 + i * 27) + ' 546 ' + (10 + i * 27);
         return h('g', { key: c }, h('path', { className: 'ag-lu-c0', d: d }), h('path', { className: 'ag-lu-c-' + c, d: d }));
       })),
-      gente.map(function (g) { return h('img', { key: 'l' + g.lado, className: 'ag-lu-l ag-lu-' + g.lado, src: luchador(g.lado, g.tono, g.motivo), alt: 'Luchador con máscara ' + g.tono }); }),
+      gente.map(function (g) { return h('div', { key: 'l' + g.lado, className: 'ag-lu-l ag-lu-' + g.lado, role: 'img', 'aria-label': g.s.nombre + ' con máscara ' + g.tono }, h(Capas, { src: luchador(g.lado, g) })); }),
       h('div', { key: 'n', className: 'ag-lu-placas' }, gente.map(function (g) {
         return h('div', { key: g.lado, className: cx('ag-lu-placa', 'ag-lu-p-' + g.tono) },
           h(Renglon, { className: 'ag-lu-n', ancho: gente.length > 1 ? 222 : 440, max: 31 }, up(g.s.nombre)),
@@ -436,26 +449,25 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
       })),
       h('div', { key: 'v', className: 'ag-lu-vs' }, h('span', null, 'VS.'), h(Renglon, { className: 'ag-lu-rival', ancho: 400, max: 46 }, up(p.rival || 'LOS BUGS'))),
       h(Renglon, { key: 'k', className: 'ag-lu-lema', ancho: 500, max: 13.5 }, up(p.lema || 'A 2 DE 3 CAÍDAS SIN LÍMITE DE DEPLOYS')),
-      h('div', { key: 'f', className: 'ag-lu-foot' },
-        h('div', { className: 'ag-lu-cuando' }, h(Renglon, { ancho: 232, max: 30 }, up(e.fecha + ' · ' + e.hora))),
-        h('div', { className: 'ag-lu-donde' }, h(Renglon, { ancho: 196, max: 16 }, up(e.lugar)), h(Renglon, { ancho: 196, max: 12 }, [e.ciudad, 'Entrada libre'].concat(e.extras.slice(0, 1)).filter(Boolean).join(' · '))),
-        h(LogoUG, { logo: p.logo, size: 42 }))]);
+      h(Pie, { key: 'f', e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Sonidero ---------- */
+  /* ---------- Edición Sonidero (caricatura retrofuturista) ---------- */
   function CartelSonidero(p) {
-    var e = ev(p);
+    var e = ev(p), sp = e.speakers.slice(0, 2), resto = e.nombre.replace(/^meetup\s*/i, '');
     return Lienzo(p, 'ag-so', [
-      h('div', { key: 'r', className: 'ag-so-rays' }), h('div', { key: 'g', className: 'ag-so-glow' }),
-      h('div', { key: 1, className: 'ag-so-strip ag-so-top' }, 'AWS USER GROUP JALISCO PRESENTA'),
-      h('div', { key: 2, className: 'ag-so-star', style: { clipPath: starPts(12, 0.78) } }, h('span', null, up(e.gancho))),
-      h('div', { key: 3, className: 'ag-so-t1' }, 'GRAN', h('br'), 'MEETUP'),
-      h('div', { key: 4, className: 'ag-so-t2' }, up(e.nombre.replace(/^meetup\s*/i, ''))),
-      h('div', { key: 5, className: 'ag-so-box' }, h('div', { className: 'ag-so-k' }, 'con la participación especial de'),
-        e.speakers.slice(0, 2).map(function (s) { return h('div', { key: s.nombre }, h('div', { className: 'ag-so-n' }, s.nombre), h('div', { className: 'ag-so-r' }, up(s.tema))); })),
-      h(CalaveraGlyph, { key: 'c1', className: 'ag-so-cal ag-so-cal-l' }), h(CalaveraGlyph, { key: 'c2', className: 'ag-so-cal ag-so-cal-r' }),
-      h('div', { key: 6, className: 'ag-so-strip ag-so-date' }, up([e.fecha, e.hora, e.lugar].join(' · '))),
-      h('div', { key: 7, className: 'ag-so-strip ag-so-extra' }, up(['Entrada libre'].concat(e.extras).join(' · ')))]);
+      h('img', { key: 'z', className: 'ag-so-plaza', src: PLAZA, alt: '' }),
+      h('div', { key: 1, className: 'ag-so-top' }, 'AWS USER GROUP JALISCO PRESENTA'),
+      h(Renglon, { key: 2, className: 'ag-so-t1', ancho: 496, max: 66 }, up(p.titular || 'GRAN MEETUP')),
+      h('img', { key: 'b1', className: 'ag-so-bafle ag-so-izq', src: BAFLE, alt: '' }), h('img', { key: 'b2', className: 'ag-so-bafle ag-so-der', src: BAFLE, alt: '' }),
+      resto ? h('div', { key: 3, className: 'ag-so-t2' }, h(Renglon, { ancho: 330, max: 32 }, up(resto))) : null,
+      h('img', { key: 'd', className: 'ag-so-dj', src: DJ, alt: 'Robot DJ con penacho de agave en la consola' }),
+      h('div', { key: 4, className: 'ag-so-star' }, h('i', { style: { clipPath: starPts(13, 0.8) } }), h('i', { className: 'b', style: { clipPath: starPts(13, 0.8) } }),
+        h('div', null, up(e.gancho).split(/\s+/).slice(0, 3).map(function (w, i) { return h(Renglon, { key: i, ancho: 78, max: 25 }, w); }))),
+      h('img', { key: 'p', className: 'ag-so-publico', src: PUBLICO, alt: '' }),
+      h('div', { key: 5, className: 'ag-so-gente' }, h('div', { className: 'ag-so-k' }, sp.length ? 'CON LA PARTICIPACIÓN ESPECIAL DE' : up(e.cta)),
+        (sp.length ? sp : [{ nombre: e.titulo.split(':').pop().trim(), tema: e.titulo.split(':').length > 1 ? e.titulo.split(':')[0] : 'AWS User Group Jalisco' }]).map(function (s) { return h('div', { key: s.nombre, className: 'ag-so-sp' }, h(Renglon, { className: 'ag-so-n', ancho: 480, max: 25 }, up(s.nombre)), h(Renglon, { className: 'ag-so-r', ancho: 480, max: 12.5 }, s.tema)); })),
+      h(Pie, { key: 6, e: e, logo: p.logo })]);
   }
 
   /* ---------- Edición Messenger ---------- */
