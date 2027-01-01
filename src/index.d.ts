@@ -83,7 +83,7 @@ export declare function Mascara(props: MascaraProps): JSX.Element;
 export interface CartelSonideroProps extends CartelProps { titular?: string; }
 export declare function CartelSonidero(props: CartelSonideroProps): JSX.Element;
 /** Edición Messenger: la conversación con el UG en un chat de los 2000s. */
-export interface VentanaMessengerProps extends CartelProps { pregunta?: string; mensajes?: ({ de: string; txt: string } | { zumbido: true })[]; }
+export interface VentanaMessengerProps extends CartelProps { pregunta?: string; mensajes?: ({ de: string; txt?: string; grande?: string } | { zumbido: true })[]; }
 export declare function VentanaMessenger(props: VentanaMessengerProps): JSX.Element;
 /** Edición reproductor MP3: la agenda como playlist. */
 export interface ReproductorProps extends CartelProps { actual?: number; }

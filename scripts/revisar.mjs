@@ -12,12 +12,15 @@ const casos = {
   solo: { evento: { ...largo, nombre: 'Meetup', gancho: '¡Hoy!', speakers: largo.speakers.slice(1) } },
   sinSpeakers: { evento: { nombre: 'Posada del UG', speakers: [], extras: [] } },
 };
-const propios = { Rotulo: { menu: { menu: ['Workshop de Step Functions a escala', 'Retas de arquitectura', 'Café de olla', 'Kahoot', 'Networking'] } },
+const propios = {
+  VentanaMessenger: { mensajes: { mensajes: [{ de: 'UG Jalisco', grande: '¡Últimos 5 lugares disponibles!', txt: 'Workshop de Step Functions a escala con retas de arquitectura y kahoot al final' }, { zumbido: true }, { de: 'tú', txt: '¿puedo llevar a alguien del trabajo que apenas va empezando con la nube?' }, { de: 'UG Jalisco', txt: 'claro, trae a quien quieras, hay pizza, café de olla y lugar para todo el mundo' }, { de: 'tú', txt: '¿y necesito llevar mi compu?' }, { de: 'UG Jalisco', txt: 'sí, con una cuenta de prueba ya lista para no perder tiempo' }] } },
+  Reproductor: { agenda: { actual: 6, evento: { agenda: [['10:30', 'Bienvenida, registro y código de conducta'], ['10:45', 'Step Functions a escala - María Fernanda Hernández'], ['11:30', 'Break'], ['11:45', 'S3 - Lu Ñu'], ['12:30', 'Retas de arquitectura por equipos con premios'], ['13:15', 'Kahoot'], ['13:40', 'Foto grupal y comida']].map(([hora, titulo]) => ({ hora, titulo })) } }, unaPista: { evento: { agenda: [{ hora: '7:00', titulo: 'Networking' }] } } },
+  Rotulo: { menu: { menu: ['Workshop de Step Functions a escala', 'Retas de arquitectura', 'Café de olla', 'Kahoot', 'Networking'] } },
   Historieta: { dialogo: { serie: 'Las increíbles aventuras del User Group', dialogo: '¿Quién borró la tabla de producción un viernes a las seis de la tarde sin avisarle a nadie?' } } };
 const indice = await fetch(`${base}/index.json`).then((r) => r.json()).catch(() => { console.error(`No encontré el Storybook en ${base}`); process.exit(1); });
 const b = await chromium.launch({ channel: 'chrome' });
 let fallas = 0;
-await Promise.all(['CartelLucha', 'CartelSonidero', 'Rotulo', 'CartelVapor', 'Historieta'].flatMap((componente) => Object.entries({ ...casos, ...propios[componente] }).map(async ([caso, args]) => {
+await Promise.all(['CartelLucha', 'CartelSonidero', 'Rotulo', 'CartelVapor', 'Historieta', 'VentanaMessenger', 'Reproductor'].flatMap((componente) => Object.entries({ ...casos, ...propios[componente] }).map(async ([caso, args]) => {
   const { id } = Object.values(indice.entries).find((x) => x.type === 'story' && x.title.endsWith('/' + componente));
   const p = await b.newPage({ viewport: { width: 700, height: 800 } });
   const problemas = [];

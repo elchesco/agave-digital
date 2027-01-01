@@ -9,6 +9,7 @@ import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
 import { PUESTO, PULPO } from './rotulo/index.js';
 import { CIUDAD, MINERVA } from './vapor/index.js';
 import { PAGINA, MARCOS, HEROINA, RETRATO, SERVIDOR } from './historieta/index.js';
+import { ESCRITORIO, TOCADA } from './pantallas/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -403,6 +404,22 @@ import { PAGINA, MARCOS, HEROINA, RETRATO, SERVIDOR } from './historieta/index.j
     }, [texto, p.ancho, p.max]);
     return h('div', { className: cx('ag-rg', p.className), style: { fontSize: p.max } }, h('span', { ref: ref }, texto));
   }
+  // Un bloque de varios renglones que achica la letra hasta caber en el alto que le toca.
+  function Bloque(p) {
+    var ref = R.useRef(null);
+    R.useLayoutEffect(function () {
+      var el = ref.current, vivo = true;
+      function ajusta() {
+        if (!vivo || !el) return;
+        for (var t = p.max; t >= p.min; t -= 0.5) { el.style.fontSize = t + 'px'; if (el.scrollHeight <= el.clientHeight) return; }
+      }
+      ajusta();
+      document.fonts.ready.then(ajusta);
+      document.fonts.addEventListener('loadingdone', ajusta);
+      return function () { vivo = false; document.fonts.removeEventListener('loadingdone', ajusta); };
+    });
+    return h('div', { ref: ref, className: p.className, style: { fontSize: p.max } }, p.children);
+  }
   // Los datos del meetup, siempre en el mismo lugar: cuándo, dónde y logo. Cada edición le pone su color.
   function Pie(p) {
     var e = p.e;
@@ -473,43 +490,62 @@ import { PAGINA, MARCOS, HEROINA, RETRATO, SERVIDOR } from './historieta/index.j
       h(Pie, { key: 6, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Messenger ---------- */
+  /* ---------- Edición Messenger (caricatura retrofuturista) ---------- */
   function VentanaMessenger(p) {
-    var e = ev(p), yo = p.pregunta || '¿y hay pizza o q?';
+    var e = ev(p), sp = e.speakers.slice(0, 2), yo = p.pregunta || '¿y hay pizza o q?';
     var msgs = p.mensajes || [
-      { de: 'UG Jalisco', txt: up(e.gancho) + ' ' + e.nombre + ' ' + e.hora + ' en ' + e.lugar },
+      { de: 'UG Jalisco', grande: e.gancho, txt: e.nombre + ', ' + e.hora + ' en ' + e.lugar.split('·')[0].trim() },
       { zumbido: true },
       { de: 'tú', txt: yo },
-      { de: 'UG Jalisco', txt: e.extras.join(' + ').toLowerCase() + ' + ' + e.titulo.toLowerCase() },
+      { de: 'UG Jalisco', txt: e.extras.concat(e.titulo).join(' + ').toLowerCase() },
       { de: 'UG Jalisco', txt: e.cta.toLowerCase() + ', quedan pocos lugares' }];
-    return Lienzo(p, 'ag-ms-bg', [
-      h('div', { key: 'sh', className: 'ag-me-w ag-me-shake' }),
+    var avisos = sp.length ? sp.map(function (s) { return { n: s.nombre, t: s.tema, d: 'acaba de iniciar sesión' }; }) : [{ n: 'UG Jalisco', t: e.titulo, d: 'acaba de iniciar sesión' }];
+    return Lienzo(p, 'ag-me', [
+      h('img', { key: 'z', className: 'ag-me-fondo', src: ESCRITORIO, alt: '' }),
+      h('div', { key: 's1', className: 'ag-me-w ag-me-s1' }), h('div', { key: 's2', className: 'ag-me-w ag-me-s2' }),
       h('div', { key: 'w', className: 'ag-me-w' },
-        h('div', { className: 'ag-me-hd' }, h('span', null, '~*UG JaLiScO*~ · Conversación'), h('b', null, h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, 'x'))),
+        h('div', { className: 'ag-me-hd' }, h('span', null, '~*UG JaLiScO*~ · Conversación'), h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, '×')),
         h('div', { className: 'ag-me-tl' }, ['Invitar', 'Enviar archivos', 'Zumbido', 'Juegos'].map(function (t) { return h('span', { key: t }, t); })),
-        h('div', { className: 'ag-me-who' }, h('div', { className: 'ag-me-av' }, h(CalaveraGlyph)),
-          h('div', null, h('b', null, '~*UG JaLiScO*~ ♥ ¡' + e.gancho.replace(/[¡!]/g, '').toLowerCase() + '!'), h('div', { className: 'ag-me-on' }, '● Conectado'), h('div', { className: 'ag-me-mut' }, 'Escuchando: ' + e.titulo))),
-        h('div', { className: 'ag-me-log' }, msgs.map(function (m, i) {
-          return m.zumbido ? h('div', { key: i, className: 'ag-me-sys' }, 'UG Jalisco te ha enviado un zumbido.')
-            : h('div', { key: i, className: 'ag-me-msg' }, h('div', { className: 'ag-me-mut' }, h('b', { className: m.de === 'tú' ? 'yo' : null }, m.de), m.de === 'tú' ? ' dices:' : ' dice:'), m.txt);
-        })),
+        h('div', { className: 'ag-me-who' }, h(Renglon, { ancho: 470, max: 19 }, '~*UG JaLiScO*~ ♥ ' + e.gancho.toLowerCase()), h(Renglon, { className: 'ag-me-mut', ancho: 470, max: 12.5 }, '♪ Escuchando: ' + e.titulo)),
+        h('div', { className: 'ag-me-cuerpo' },
+          h(Bloque, { className: 'ag-me-log', max: 15.5, min: 8 }, msgs.map(function (m, i) {
+            if (m.zumbido) return h('div', { key: i, className: 'ag-me-sys' }, '¡UG Jalisco te envió un zumbido!');
+            return h('div', { key: i, className: 'ag-me-msg' }, h('div', { className: cx('ag-me-de', m.de === 'tú' && 'yo') }, m.de + (m.de === 'tú' ? ' dices:' : ' dice:')),
+              m.grande ? h(Renglon, { className: 'ag-me-gr', ancho: 330, max: 42 }, up(m.grande)) : null, m.txt ? h('div', null, m.txt) : null);
+          })),
+          h('div', { className: 'ag-me-fotos' },
+            h('div', { className: 'ag-me-av' }, h('img', { src: DJ, alt: 'Foto de perfil del UG: el robot DJ' })), h('div', { className: 'ag-me-on' }, 'Conectado'),
+            h('div', { className: 'ag-me-av ag-me-tu' }, h('img', { src: PULPO, alt: 'Tu foto de perfil: el pulpo taquero' })))),
         h('div', { className: 'ag-me-in' }, h('div', null, 'Escribe un mensaje...'), h('b', null, 'Enviar'))),
-      e.speakers[0] ? h('div', { key: 't', className: 'ag-me-toast' }, h(CempasuchilGlyph), h('div', null, h('b', null, e.speakers[0].nombre), h('br'), 'acaba de iniciar sesión.')) : null]);
+      h('div', { key: 't', className: 'ag-me-avisos' }, avisos.map(function (v) {
+        return h('div', { key: v.n, className: 'ag-me-toast' },
+          h('svg', { width: 34, height: 38, viewBox: '0 0 34 38', 'aria-hidden': true }, h('path', { d: 'M3 35Q3 20 17 20T31 35Z' }), h('circle', { cx: 17, cy: 11, r: 8.5 })),
+          h('div', null, h(Renglon, { ancho: 182, max: 16 }, v.n), h(Renglon, { className: 'ag-me-tema', ancho: 182, max: 12.5 }, v.t), h(Renglon, { className: 'ag-me-mut', ancho: 182, max: 11 }, v.d)));
+      })),
+      h(Pie, { key: 'f', e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Reproductor ---------- */
+  /* ---------- Edición Reproductor (caricatura retrofuturista) ---------- */
+  var BOTONES = { Anterior: 'M5 4V16M17 4L8 10L17 16Z', Reproducir: 'M6 3.5L17 10L6 16.5Z', Pausa: 'M7 4V16M13 4V16', Detener: 'M5 5H15V15H5Z', Siguiente: 'M15 4V16M3 4L12 10L3 16Z' };
   function Reproductor(p) {
-    var e = ev(p), ag = e.agenda, a = p.actual == null ? Math.min(3, ag.length - 1) : p.actual;
-    var bars = [40, 72, 55, 90, 64, 80, 46, 98, 70, 52, 84, 60, 36, 74, 58, 88, 44, 66, 30, 50, 24];
+    var e = ev(p), ag = (e.agenda.length ? e.agenda : [{ hora: e.hora, titulo: e.titulo }]).slice(0, 7), a = Math.min(p.actual == null ? 3 : p.actual, ag.length - 1);
+    var bars = [4, 7, 5, 9, 6, 8, 5, 10, 7, 5, 8, 6, 4, 7, 6, 9, 4, 6];
     return Lienzo(p, 'ag-rp', [
-      h('div', { key: 1, className: 'ag-rp-head' }, h('div', null, h('div', { className: 'ag-rp-k' }, 'AWS USER GROUP JALISCO'), h('div', { className: 'ag-rp-t' }, up(e.gancho)), h('div', { className: 'ag-rp-s' }, e.nombre + ' · ponle play')), h(CalaveraGlyph, { className: 'ag-rp-cal' })),
-      h('div', { key: 2, className: 'ag-rp-skin', style: { top: 214 } }, h('div', { className: 'ag-rp-tb' }, h('span', null, 'REPRODUCTOR AGAVE')),
-        h('div', { className: 'ag-rp-lcd' }, h('div', null, h('div', { className: 'ag-rp-time' }, e.hora.replace(/\s*[AP]M/i, '').padStart(5, '0')), h('div', { className: 'ag-rp-meta' }, (/PM/i.test(e.hora) ? 'PM' : 'AM') + ' · 128kbps · 44kHz')),
-          h('div', { className: 'ag-rp-viz-w' }, h('div', { className: 'ag-rp-marq' }, '*** ' + (a + 1) + '. ' + up(ag[a].titulo) + ' ***'), h('div', { className: 'ag-rp-viz' }, bars.map(function (b, i) { return h('s', { key: i, style: { height: b + '%' } }); })))),
-        h('div', { className: 'ag-rp-btns' }, ['|◄', '►', '❚❚', '■', '►|'].map(function (b) { return h('b', { key: b }, b); }), h('b', { className: 'ag-rp-rsvp' }, 'RSVP')),
-        h('div', { className: 'ag-rp-sl' })),
-      h('div', { key: 3, className: 'ag-rp-skin', style: { top: 428 } }, h('div', { className: 'ag-rp-tb' }, h('span', null, up('Lista · ' + e.fecha + ' · ' + e.lugar))),
-        h('div', { className: 'ag-rp-pl' }, ag.map(function (t, i) { return h('div', { key: i, className: i === a ? 'on' : null }, (i + 1) + '. ' + t.titulo, h('i', null, t.hora)); })))]);
+      h('img', { key: 'z', className: 'ag-rp-fondo', src: TOCADA, alt: '' }),
+      h('div', { key: 1, className: 'ag-rp-head' }, h('div', { className: 'ag-rp-k' }, 'AWS USER GROUP JALISCO'), h(Renglon, { className: 'ag-rp-t', ancho: 420, max: 54 }, up(e.gancho)), h(Renglon, { className: 'ag-rp-s', ancho: 420, max: 16 }, e.nombre + ' · ponle play')),
+      h('div', { key: 2, className: 'ag-rp-skin' },
+        h('div', { className: 'ag-rp-disco' }, h('img', { className: 'ag-rp-plaza', src: PLAZA, alt: '' }), h('img', { className: 'ag-rp-dj', src: DJ, alt: 'Portada: el robot DJ en la consola' })),
+        h('div', { className: 'ag-rp-der' },
+          h('div', { className: 'ag-rp-lcd' },
+            h('div', { className: 'ag-rp-hora' }, h('div', { className: 'ag-rp-time' }, e.hora.replace(/\s*[AP]M/i, '').padStart(5, '0')), h('div', { className: 'ag-rp-meta' }, /AM/i.test(e.hora) ? 'AM' : 'PM')),
+            h(Renglon, { className: 'ag-rp-marq', ancho: 262, max: 21 }, '♪ ' + (a + 1) + '. ' + ag[a].titulo),
+            h('div', { className: 'ag-rp-viz' }, bars.map(function (b, i) { return h('s', { key: i, style: { height: b * 4 - 1 } }); }))),
+          h('div', { className: 'ag-rp-sl' }, h('i', { style: { left: (100 * (a + 0.5) / ag.length) + '%' } })),
+          h('div', { className: 'ag-rp-btns' }, Object.keys(BOTONES).map(function (b) { return h('svg', { key: b, className: b === 'Reproducir' ? 'on' : null, viewBox: '0 0 20 20', 'aria-hidden': true }, h('path', { d: BOTONES[b] })); })))),
+      h('div', { key: 3, className: 'ag-rp-lista' },
+        h('div', { className: 'ag-rp-tb' }, h('span', null, 'LISTA DE REPRODUCCIÓN'), h('span', null, ag.length + (ag.length === 1 ? ' pista' : ' pistas'))),
+        ag.map(function (t, i) { return h('div', { key: i, className: cx('ag-rp-pi', i === a && 'on') }, h('b', null, i === a ? '►' : i + 1), h(Renglon, { ancho: 380, max: 18 }, t.titulo), h('i', null, t.hora)); })),
+      h(Pie, { key: 4, e: e, logo: p.logo })]);
   }
 
   /* ---------- Edición Vaporwave (caricatura retrofuturista) ---------- */
