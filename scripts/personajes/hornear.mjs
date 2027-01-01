@@ -21,7 +21,10 @@ const jobs = [{ out: 'bicho', q: 2, w: 1500, h: 1060, ss: 3, zoom: 6.6, pan: [0,
   { dir: 'sonidero', out: 'dj', q: 3, w: 1300, h: 1150, ss: 3, zoom: 5.7, pan: [0, -0.9], linea: 4.2 },
   { dir: 'sonidero', out: 'bafle', q: 4, w: 520, h: 1100, ss: 3, zoom: 5.6, pan: [0.05, 0], linea: 4.2 },
   { dir: 'rotulo', out: 'pulpo', q: 5, w: 1560, h: 1120, ss: 3, zoom: 5.6, pan: [0, -0.28], linea: 4.4 },
-  { dir: 'vapor', out: 'minerva', q: 6, w: 1600, h: 1180, ss: 3, zoom: 6.34, pan: [0, -0.74], linea: 4.5 }];
+  { dir: 'vapor', out: 'minerva', q: 6, w: 1600, h: 1180, ss: 3, zoom: 6.34, pan: [0, -0.74], linea: 4.5 },
+  { dir: 'historieta', out: 'heroina', q: 7, yaw: 0.28, piel: '#B56B43', w: 1560, h: 1020, ss: 3, zoom: 4.9, pan: [0.55, -0.7], linea: 4.5 },
+  { dir: 'historieta', out: 'retrato', q: 7, pose: 1, yaw: -0.3, piel: '#B56B43', w: 900, h: 540, ss: 4, zoom: 2.75, pan: [-0.66, -0.02], linea: 3.6 },
+  { dir: 'historieta', out: 'servidor', q: 8, w: 800, h: 700, ss: 3, zoom: 6.5, pan: [0, 0.12], linea: 4.2 }];
 for (const [lado, l] of Object.entries(LADOS)) CUERPOS.forEach((c, cuerpo) => {
   const f = { ...figura, ...l, cuerpo };
   for (const [tono, t] of Object.entries(TONOS)) MOTIVOS.forEach((m, mot) => jobs.push({ ...f, ...t, mot, capa: 1, out: `${lado}-${c}-${tono}-${m}` }));

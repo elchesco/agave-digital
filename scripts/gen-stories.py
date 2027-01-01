@@ -60,7 +60,7 @@ C = [
  ('Ediciones', 'Reproductor', {'escala': 0.75, 'actual': 3}, {**EVENTO_ARG, 'actual': num(0, 4, 1, 'Canción que suena')}, {'Agenda': ({}, None)}, 'centered', None, []),
  ('Ediciones', 'CartelVapor', {'escala': 0.75, 'logo': LOGO}, EVENTO_ARG, {'Minerva vaporwave': ({}, None), 'Una sola charla': ({'evento': {'nombre': 'Noche de arquitectura', 'gancho': 'Sube a la nube', 'speakers': [{'nombre': 'Axel Espinosa', 'tema': 'Charla · Aurora DSQL'}]}}, None)}, 'centered', None, []),
  ('Ediciones', 'Historieta', {'escala': 0.75, 'logo': LOGO, 'serie': 'LAS AVENTURAS DEL UG', 'dialogo': '¿¡Y si mañana hacemos un agente de IA?!'},
-  {**EVENTO_ARG, 'serie': txt(), 'dialogo': txt()}, {'Capítulo': ({}, None)}, 'centered', None, []),
+  {**EVENTO_ARG, 'serie': txt('El nombre de la historieta'), 'dialogo': txt('Lo que dice la heroína')}, {'Capítulo': ({}, None), 'Otro número': ({'serie': 'Crónicas de la nube', 'dialogo': '¡Nadie tumba producción en viernes!', 'evento': {'nombre': 'Noche de resiliencia', 'gancho': '¡Al rescate!', 'dia': '12', 'speakers': [{'nombre': 'Axel Espinosa', 'tema': 'Workshop · Multi-AZ sin drama'}]}}, None)}, 'centered', None, []),
  ('Ediciones', 'Rotulo', {'escala': 0.75, 'logo': LOGO}, {**EVENTO_ARG, 'menu': obj('Hasta 5 renglones; si no lo pones, sale de los speakers')},
   {'Menú del día': ({}, None), 'Menú a tu gusto': ({'menu': ['Retas de arquitectura', 'Café de olla', 'Kahoot con premios', 'Networking con salsa'], 'evento': {'nombre': 'Noche de retas', 'gancho': '¡Hay lugar!', 'speakers': []}}, None)}, 'centered', None, []),
  ('Muertos y lotería', 'Calavera', {'variante': 'hueso', 'glow': False, 'size': 180},

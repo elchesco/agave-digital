@@ -8,6 +8,7 @@ import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
 import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
 import { PUESTO, PULPO } from './rotulo/index.js';
 import { CIUDAD, MINERVA } from './vapor/index.js';
+import { PAGINA, MARCOS, HEROINA, RETRATO, SERVIDOR } from './historieta/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -531,17 +532,30 @@ import { CIUDAD, MINERVA } from './vapor/index.js';
       h(Pie, { key: 5, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Historieta ---------- */
+  /* ---------- Edición Historieta (caricatura retrofuturista) ---------- */
   function Historieta(p) {
-    var e = ev(p);
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var dialogo = up(p.dialogo || '¿¡Y si mañana hacemos un agente de IA?!');
+    var capitulos = sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim(), d: t.concat('AWS User Group Jalisco').join(' · ') }];
+    var ancho = capitulos.length > 1 ? 226 : 484;
     return Lienzo(p, 'ag-hi', [
-      h('div', { key: 1, className: 'ag-hi-top' }, h('span', null, p.serie || 'LAS AVENTURAS DEL UG'), h('span', { className: 'ag-hi-num' }, 'NÚM. ' + e.dia + ' · $0')),
-      h('div', { key: 2, className: 'ag-hi-p ag-dots-agave', style: { left: 12, top: 62, width: 250, height: 262 } }, h(MinervaGlyph, { className: 'ag-hi-min' }), h('div', { className: 'ag-hi-cap' }, up(e.ciudad + ', la noche anterior...'))),
-      h('div', { key: 3, className: 'ag-hi-p ag-dots-jacaranda', style: { left: 274, top: 62, width: 254, height: 262 } }, h(CalaveraGlyph, { className: 'ag-hi-cal' }), h('div', { className: 'ag-hi-bub' }, up(p.dialogo || '¿¡Y si mañana hacemos un agente de IA?!'))),
-      h('div', { key: 4, className: 'ag-hi-p ag-dots-naranja', style: { left: 12, top: 336, width: 516, height: 230 } },
-        h('div', { className: 'ag-hi-boom', style: { clipPath: starPts(9, 0.7) } }, h('span', null, up(e.gancho))),
-        h('div', { className: 'ag-hi-side' }, e.speakers.map(function (s, i) { return h('div', { key: i, className: i ? 'alt' : null }, (i ? '+ ' : '') + up(s.tema.replace('·', ':'))); }))),
-      h('div', { key: 5, className: 'ag-hi-foot' }, h('div', null, 'CONTINUARÁ...', h('br'), h('span', null, up([e.fecha, e.hora, e.lugar].join(' · ')))), h(LogoUG, { logo: p.logo, size: 54 }))]);
+      h('img', { key: 'z', className: 'ag-hi-hoja', src: PAGINA, alt: '' }),
+      h('div', { key: 1, className: 'ag-hi-top' }, h(Renglon, { className: 'ag-hi-serie', ancho: 400, max: 35 }, up(p.serie || 'Las aventuras del UG')), h('div', { className: 'ag-hi-num' }, h(Renglon, { ancho: 84, max: 15 }, 'NÚM. ' + e.dia + ' · $0'))),
+      h('div', { key: 2, className: 'ag-hi-v1' }, h('img', { src: SERVIDOR, alt: 'Un servidor caído, convertido en monstruo de cables, marca error 503' })),
+      h('div', { key: 3, className: 'ag-hi-v2' }, h('img', { src: RETRATO, alt: '' })),
+      h('div', { key: 4, className: 'ag-hi-v3' }, h('img', { src: SERVIDOR, alt: '' })),
+      h('img', { key: 'm', className: 'ag-hi-hoja', src: MARCOS, alt: '' }),
+      h('div', { key: 5, className: 'ag-hi-cap' }, h(Renglon, { ancho: 176, max: 13.5 }, up(e.ciudad + ', la noche anterior...'))),
+      h('div', { key: 6, className: 'ag-hi-crash' }, '¡CRASH!'),
+      h('div', { key: 7, className: 'ag-hi-bub', style: { fontSize: Math.min(20, Math.floor(1120 / Math.sqrt(dialogo.length)) / 10) } }, h('svg', { width: 32, height: 26, viewBox: '0 0 32 26', 'aria-hidden': true }, h('path', { d: 'M0 2H6L29 16L4 20H0Z', fill: '#fff' }), h('path', { d: 'M5.5 2L29 16L5.5 19.5', fill: 'none', stroke: '#180e22', strokeWidth: 3.5, strokeLinejoin: 'round' })), h('span', null, dialogo)),
+      h('img', { key: 'h', className: 'ag-hi-ella', src: HEROINA, alt: 'La heroína agave, con capa de pencas y antifaz, le da un puñetazo al servidor' }),
+      h('div', { key: 8, className: 'ag-hi-boom' }, h('i', { style: { clipPath: starPts(23, 0.8) } }), h('i', { className: 'b', style: { clipPath: starPts(23, 0.8) } }), h(Renglon, { ancho: 400, max: 78 }, up(e.gancho))),
+      h('div', { key: 9, className: 'ag-hi-caps' }, capitulos.map(function (c, i) {
+        return h('div', { key: i, className: cx('ag-hi-c', i && 'ag-hi-c2') }, h(Renglon, { className: 'ag-hi-cn', ancho: ancho, max: 30 }, up(c.n)), h(Renglon, { className: 'ag-hi-cd', ancho: ancho, max: 13 }, c.d));
+      })),
+      h('div', { key: 10, className: 'ag-hi-sigue' }, h(Renglon, { ancho: 440, max: 15 }, 'CONTINUARÁ EN: ' + up(e.nombre))),
+      h(Pie, { key: 11, e: e, logo: p.logo })]);
   }
 
   /* ---------- Edición Rótulo (caricatura retrofuturista) ---------- */

@@ -12,11 +12,12 @@ const casos = {
   solo: { evento: { ...largo, nombre: 'Meetup', gancho: '¡Hoy!', speakers: largo.speakers.slice(1) } },
   sinSpeakers: { evento: { nombre: 'Posada del UG', speakers: [], extras: [] } },
 };
-const propios = { Rotulo: { menu: { menu: ['Workshop de Step Functions a escala', 'Retas de arquitectura', 'Café de olla', 'Kahoot', 'Networking'] } } };
+const propios = { Rotulo: { menu: { menu: ['Workshop de Step Functions a escala', 'Retas de arquitectura', 'Café de olla', 'Kahoot', 'Networking'] } },
+  Historieta: { dialogo: { serie: 'Las increíbles aventuras del User Group', dialogo: '¿Quién borró la tabla de producción un viernes a las seis de la tarde sin avisarle a nadie?' } } };
 const indice = await fetch(`${base}/index.json`).then((r) => r.json()).catch(() => { console.error(`No encontré el Storybook en ${base}`); process.exit(1); });
 const b = await chromium.launch({ channel: 'chrome' });
 let fallas = 0;
-await Promise.all(['CartelLucha', 'CartelSonidero', 'Rotulo', 'CartelVapor'].flatMap((componente) => Object.entries({ ...casos, ...propios[componente] }).map(async ([caso, args]) => {
+await Promise.all(['CartelLucha', 'CartelSonidero', 'Rotulo', 'CartelVapor', 'Historieta'].flatMap((componente) => Object.entries({ ...casos, ...propios[componente] }).map(async ([caso, args]) => {
   const { id } = Object.values(indice.entries).find((x) => x.type === 'story' && x.title.endsWith('/' + componente));
   const p = await b.newPage({ viewport: { width: 700, height: 800 } });
   const problemas = [];
