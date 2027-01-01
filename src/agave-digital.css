@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Permanent+Marker&family=Share+Tech+Mono&family=Monoton&family=Anton&family=Bungee&family=Bungee+Shade&family=Rye&family=Alfa+Slab+One&family=Kaushan+Script&family=Bangers&family=VT323&family=Lobster&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&family=Permanent+Marker&family=Share+Tech+Mono&family=Monoton&family=Anton&family=Bungee&family=Bungee+Shade&family=Rye&family=Alfa+Slab+One&family=Kaushan+Script&family=Bangers&family=VT323&family=Lobster&family=Righteous&display=swap');
 /* Agave Digital — componentes */
 
 /* ---------- Button: píldora con bloque jacaranda desfasado (impresión fuera de registro) + flecha de pixeles ---------- */
@@ -246,23 +246,31 @@ background:repeating-linear-gradient(0deg,transparent 0 3px,color-mix(in srgb,va
 /* ================= EDICIONES =================
    Cada edición es un cartel 540×675 con sus propias tintas y letras (una época o gráfica popular),
    pero conserva la paleta, el logo y la barra de cuatro colores. Sus colores son fijos: no cambian con el tema. */
-/* Lucha libre */
-.ag-lu{background:#ffe600;color:#140f2e;font-family:var(--font-cartel);background-image:radial-gradient(rgba(20,15,46,.12) 1px,transparent 1.4px);background-size:6px 6px;text-align:center}
-.ag-lu-band,.ag-lu-foot{position:absolute;left:0;right:0;font-size:22px;padding:8px 0 6px;letter-spacing:.04em}
-.ag-lu-band{top:0;background:#140f2e;color:#ffe600}.ag-lu-foot{bottom:7px;background:#ff2e93}
-.ag-lu-sub{position:absolute;left:0;right:0;top:52px;font-size:28px;letter-spacing:.1em}
-.ag-lu-tit{position:absolute;left:0;right:0;top:88px;font-family:var(--font-lucha);font-size:48px;line-height:1;color:#ff2e93;-webkit-text-stroke:2px #140f2e;paint-order:stroke fill;text-shadow:5px 5px 0 #140f2e}
-.ag-lu-ring{position:absolute;left:24px;right:24px;top:158px;display:flex;justify-content:space-between;align-items:center}
-.ag-lu-sp{width:170px}.ag-lu-sp .ag-ms{display:block;margin:0 auto}
-.ag-lu-n{font-size:26px;line-height:1;margin-top:4px}.ag-lu-a{font-family:var(--font-display);font-weight:800;font-size:11px;letter-spacing:.1em;margin-top:4px}
-.ag-lu-y,.ag-lu-vs{font-family:var(--font-sonidero);font-size:56px;color:#ff2e93;-webkit-text-stroke:3px #140f2e;paint-order:stroke fill}
-.ag-lu-vs{position:absolute;left:0;right:0;top:448px;font-size:44px}
-.ag-lu-rival{position:absolute;left:0;right:0;top:500px;font-family:var(--font-sonidero);font-size:50px;line-height:1;color:#fff;-webkit-text-stroke:3px #140f2e;paint-order:stroke fill;text-shadow:5px 5px 0 #140f2e}
-.ag-lu-caidas{position:absolute;left:0;right:0;top:566px;font-size:20px}
+/* Lucha libre: caricatura retrofuturista (color plano, una sombra, línea oscura pareja) */
+.ag-rg{white-space:nowrap;line-height:1}.ag-rg span{display:inline-block}
+.ag-lu{background:#201036;color:#fff1cf;font-family:var(--font-lucha);--linea:#180e22}
+.ag-lu img{display:block;max-width:none}.ag-lu>img,.ag-lu>svg{position:absolute}
+.ag-lu-arena{left:0;top:0;width:540px;height:675px}
+.ag-lu-marq{position:absolute;left:0;top:0;width:540px;height:124px}.ag-lu-marq svg{position:absolute;inset:0}
+.ag-lu-m1{fill:#c9304f;stroke:var(--linea);stroke-width:5;stroke-linejoin:round}.ag-lu-m2{fill:#2a1254;stroke:var(--linea);stroke-width:4;stroke-linejoin:round}
+.ag-lu-f1{fill:#ffe27a;stroke:var(--linea);stroke-width:2}.ag-lu-f2{fill:#fff6dc;stroke:var(--linea);stroke-width:2}
+.ag-lu-tit{position:absolute;left:0;right:0;top:32px;height:60px;display:flex;align-items:center;justify-content:center;color:#ffd23f}
+.ag-lu-bicho{left:-108px;top:22px;width:764px}
+.ag-lu-cuerdas{left:0;top:372px}.ag-lu-c0{fill:none;stroke:var(--linea);stroke-width:10}
+.ag-lu-c-naranja,.ag-lu-c-rosa,.ag-lu-c-jacaranda,.ag-lu-c-agave{fill:none;stroke-width:5}
+.ag-lu-c-naranja{stroke:#ff9900}.ag-lu-c-rosa{stroke:#ff2e93}.ag-lu-c-jacaranda{stroke:#9e6bff}.ag-lu-c-agave{stroke:#2ee6c5}
+.ag-lu-l{width:360px;height:360px}.ag-lu-izq{left:-24px;top:162px}.ag-lu-der{left:238px;top:162px}.ag-lu-solo .ag-lu-izq{left:-8px}
+.ag-lu-placas{position:absolute;left:12px;right:12px;top:486px;display:flex;gap:10px}
+.ag-lu-placa{flex:1;min-width:0;height:62px;border:3.5px solid var(--linea);border-radius:12px;color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:5px;padding-top:4px;box-shadow:0 4px 0 var(--linea)}
+.ag-lu-p-rosa{background:#d62b70}.ag-lu-p-jacaranda{background:#6a43c6}.ag-lu-p-agave{background:#137a6f}.ag-lu-p-naranja{background:#c25f0a}
+.ag-lu-a{font-family:var(--font-display);font-weight:800}
+.ag-lu-vs{position:absolute;left:20px;right:20px;top:553px;height:46px;display:flex;align-items:center;justify-content:center;gap:12px;color:#ffd23f}.ag-lu-vs .ag-rg{line-height:.9}
+.ag-lu-vs>span{font-size:28px;color:#ff6b5a}
+.ag-lu-lema{position:absolute;left:0;right:0;top:600px;text-align:center;font-family:var(--font-display);font-weight:800}.ag-lu-lema span{letter-spacing:.06em}
+.ag-lu-foot{position:absolute;left:0;right:0;bottom:7px;height:50px;padding:0 14px;background:#ffd23f;color:#180e22;border-top:3.5px solid var(--linea);display:flex;align-items:center;gap:14px}
+.ag-lu-cuando{width:236px}.ag-lu-donde{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-family:var(--font-display);font-weight:800}
 /* Máscara */
-.ag-ms{display:inline-block;height:auto}.ag-ms-base{stroke:#140f2e}.ag-ms-eye{fill:#fff;stroke:#140f2e}.ag-ms-pup{fill:#140f2e}
-.ag-ms-rosa .ag-ms-base{fill:#ff2e93}.ag-ms-jacaranda .ag-ms-base{fill:#9e6bff}.ag-ms-agave .ag-ms-base{fill:#2ee6c5}.ag-ms-naranja .ag-ms-base{fill:#ff9900}
-.ag-ms-d1{stroke:#ffe600}.ag-ms-d1f{fill:#ffe600}.ag-ms-d2{stroke:#2ee6c5;fill:none}.ag-ms-agave .ag-ms-d2{stroke:#140f2e}.ag-ms-pet{fill:#ff9900}
+.ag-ms{display:inline-block;height:auto}
 /* Sonidero */
 .ag-so{background:#ffe600;color:#140f2e;font-family:var(--font-cartel)}
 .ag-so-rays{position:absolute;inset:-200px;background:repeating-conic-gradient(from 0deg at 50% 46%,#ff2e93 0 7deg,#ff9900 7deg 14deg)}

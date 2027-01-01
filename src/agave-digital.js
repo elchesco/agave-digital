@@ -4,6 +4,7 @@
  * Escritos con React.createElement (sin JSX), igual que en el sistema de diseño original.
  */
 import React from 'react';
+import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -380,33 +381,65 @@ import React from 'react';
         h(FirmaUG, { logo: p.logo, extra: e.nombre }))]);
   }
 
-  /* ---------- Edición Lucha libre ---------- */
+  /* ---------- Edición Lucha libre (caricatura retrofuturista) ---------- */
+  var TONOS_MASCARA = ['rosa', 'jacaranda', 'agave', 'naranja'], MOTIVOS = ['circuito', 'hexagono', 'calavera'];
+  function unoDe(v, lista, def) { return lista.indexOf(v) < 0 ? def : v; }
+  // Un renglón que crece hasta llenar `ancho` sin pasar de `max`: un nombre largo se achica en vez de encimarse.
+  function Renglon(p) {
+    var ref = R.useRef(null), texto = String(p.children);
+    R.useLayoutEffect(function () {
+      var el = ref.current, vivo = true;
+      function ajusta() {
+        if (!vivo || !el) return;
+        el.style.fontSize = '100px';
+        el.style.fontSize = Math.min(p.max, Math.floor(p.ancho / el.offsetWidth * 1000) / 10) + 'px';
+      }
+      ajusta();
+      document.fonts.ready.then(ajusta);
+      document.fonts.addEventListener('loadingdone', ajusta);
+      return function () { vivo = false; document.fonts.removeEventListener('loadingdone', ajusta); };
+    }, [texto, p.ancho, p.max]);
+    return h('div', { className: cx('ag-rg', p.className), style: { fontSize: p.max } }, h('span', { ref: ref }, texto));
+  }
   function Mascara(p) {
-    var t = p.tono || 'rosa', m = p.motivo || 'circuito';
-    var det = m === 'hexagono' ? [h('polygon', { key: 1, className: 'ag-ms-d1', points: hexPts(80, 40, 22), fill: 'none', strokeWidth: 6 }), h('path', { key: 2, className: 'ag-ms-d2', d: 'M14 110H40M120 110H146', strokeWidth: 6 })]
-      : m === 'calavera' ? [h('g', { key: 1 }, ring(8, 15, 6, 54, 81, 0, 'ag-ms-pet'), ring(8, 15, 6, 106, 81, 0, 'ag-ms-pet'))]
-        : [h('path', { key: 1, className: 'ag-ms-d2', d: 'M80 10V60M80 60L54 36M80 60L106 36', strokeWidth: 7, fill: 'none', strokeLinecap: 'round' }), [[80, 12], [52, 34], [108, 34]].map(function (q, i) { return h('circle', { key: 'c' + i, className: 'ag-ms-d1f', cx: q[0], cy: q[1], r: 7 }); })];
-    return h('svg', { className: cx('ag-ms', 'ag-ms-' + t, p.className), viewBox: '0 0 160 190', style: { width: p.size || 150 }, role: 'img', 'aria-label': 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') },
-      h('path', { className: 'ag-ms-base', d: 'M80 6C128 6 152 44 152 92C152 140 126 184 80 184C34 184 8 140 8 92C8 44 32 6 80 6Z', strokeWidth: 5 }),
-      det,
-      h('path', { className: 'ag-ms-eye', d: 'M30 78C40 64 64 64 72 84C60 96 40 96 30 78Z', strokeWidth: 4 }), h('path', { className: 'ag-ms-eye', d: 'M130 78C120 64 96 64 88 84C100 96 120 96 130 78Z', strokeWidth: 4 }),
-      m === 'calavera' ? null : [h('circle', { key: 'p1', className: 'ag-ms-pup', cx: 54, cy: 81, r: 7 }), h('circle', { key: 'p2', className: 'ag-ms-pup', cx: 106, cy: 81, r: 7 })],
-      h('path', { className: 'ag-ms-eye', d: 'M52 134Q80 152 108 134Q102 160 80 162Q58 160 52 134Z', strokeWidth: 4 }));
+    return h('img', { className: cx('ag-ms', p.className), src: mascara(unoDe(p.tono, TONOS_MASCARA, 'rosa'), unoDe(p.motivo, MOTIVOS, 'circuito')), style: { width: p.size || 150 }, alt: 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') });
+  }
+  function Marquesina(p) {
+    var focos = [];
+    for (var i = 0; i < 17; i++) { focos.push([62 + i * 26, 23]); focos.push([62 + i * 26, 101]); }
+    return h('div', { className: 'ag-lu-marq' },
+      h('svg', { width: 540, height: 124, viewBox: '0 0 540 124', 'aria-hidden': true },
+        h('polygon', { className: 'ag-lu-m1', points: '46,12 494,12 526,62 494,112 46,112 14,62' }),
+        h('polygon', { className: 'ag-lu-m2', points: '54,32 486,32 505,62 486,92 54,92 35,62' }),
+        focos.map(function (q, k) { return h('circle', { key: k, className: (k >> 1) % 2 ? 'ag-lu-f2' : 'ag-lu-f1', cx: q[0], cy: q[1], r: 4 }); })),
+      h(Renglon, { className: 'ag-lu-tit', ancho: 386, max: 56 }, up(p.texto)));
   }
   function CartelLucha(p) {
-    var e = ev(p), sp = e.speakers.slice(0, 2), tonos = ['rosa', 'jacaranda'], mot = ['circuito', 'hexagono'];
-    return Lienzo(p, 'ag-lu', [
-      h('div', { key: 1, className: 'ag-lu-band' }, 'ARENA ' + up(e.lugar) + ' · ' + up(e.ciudad)),
-      h('div', { key: 2, className: 'ag-lu-sub' }, '¡¡ESTE ' + up(e.fecha) + '!!'),
-      h('div', { key: 3, className: 'ag-lu-tit' }, p.funcion || 'FUNCIÓN ESTELAR'),
-      h('div', { key: 4, className: 'ag-lu-ring' }, sp.map(function (s, i) {
-        return [i ? h('div', { key: 'y', className: 'ag-lu-y' }, '&') : null,
-          h('div', { key: s.nombre, className: 'ag-lu-sp' }, h(Mascara, { tono: tonos[i], motivo: mot[i], nombre: s.nombre }), h('div', { className: 'ag-lu-n' }, up(s.nombre)), h('div', { className: 'ag-lu-a' }, '"' + up(s.alias) + '" · ' + up(s.tema.split('·').pop())))];
+    var e = ev(p), sp = e.speakers.slice(0, 2), defs = [{ tono: 'rosa', motivo: 'circuito' }, { tono: 'jacaranda', motivo: 'hexagono' }];
+    var gente = sp.map(function (s, i) {
+      var m = s.mascara || {};
+      return { s: s, tono: unoDe(m.tono, TONOS_MASCARA, defs[i].tono), motivo: unoDe(m.motivo, MOTIVOS, defs[i].motivo), lado: i ? 'der' : 'izq' };
+    });
+    return Lienzo(p, cx('ag-lu', gente.length === 1 && 'ag-lu-solo'), [
+      h('img', { key: 'a', className: 'ag-lu-arena', src: ARENA, alt: '' }),
+      h(Marquesina, { key: 'm', texto: p.funcion || 'FUNCIÓN ESTELAR' }),
+      h('img', { key: 'b', className: 'ag-lu-bicho', src: BICHO, alt: '' }),
+      h('svg', { key: 'c', className: 'ag-lu-cuerdas', width: 540, height: 130, viewBox: '0 0 540 130', 'aria-hidden': true }, CUATRO.map(function (c, i) {
+        var d = 'M-6 ' + (10 + i * 27) + 'Q270 ' + (24 + i * 27) + ' 546 ' + (10 + i * 27);
+        return h('g', { key: c }, h('path', { className: 'ag-lu-c0', d: d }), h('path', { className: 'ag-lu-c-' + c, d: d }));
       })),
-      h('div', { key: 5, className: 'ag-lu-vs' }, 'VS.'),
-      h('div', { key: 6, className: 'ag-lu-rival' }, p.rival || 'LOS BUGS'),
-      h('div', { key: 7, className: 'ag-lu-caidas' }, p.lema || 'A 2 DE 3 CAÍDAS SIN LÍMITE DE DEPLOYS'),
-      h('div', { key: 8, className: 'ag-lu-foot' }, [e.hora, 'ENTRADA LIBRE'].concat(e.extras.slice(0, 1)).map(up).join(' · '))]);
+      gente.map(function (g) { return h('img', { key: 'l' + g.lado, className: 'ag-lu-l ag-lu-' + g.lado, src: luchador(g.lado, g.tono, g.motivo), alt: 'Luchador con máscara ' + g.tono }); }),
+      h('div', { key: 'n', className: 'ag-lu-placas' }, gente.map(function (g) {
+        return h('div', { key: g.lado, className: cx('ag-lu-placa', 'ag-lu-p-' + g.tono) },
+          h(Renglon, { className: 'ag-lu-n', ancho: gente.length > 1 ? 222 : 440, max: 31 }, up(g.s.nombre)),
+          h(Renglon, { className: 'ag-lu-a', ancho: gente.length > 1 ? 222 : 440, max: 12.5 }, [g.s.alias && '“' + g.s.alias + '”', g.s.tema.split('·').pop().trim()].filter(Boolean).join(' · ')));
+      })),
+      h('div', { key: 'v', className: 'ag-lu-vs' }, h('span', null, 'VS.'), h(Renglon, { className: 'ag-lu-rival', ancho: 400, max: 46 }, up(p.rival || 'LOS BUGS'))),
+      h(Renglon, { key: 'k', className: 'ag-lu-lema', ancho: 500, max: 13.5 }, up(p.lema || 'A 2 DE 3 CAÍDAS SIN LÍMITE DE DEPLOYS')),
+      h('div', { key: 'f', className: 'ag-lu-foot' },
+        h('div', { className: 'ag-lu-cuando' }, h(Renglon, { ancho: 232, max: 30 }, up(e.fecha + ' · ' + e.hora))),
+        h('div', { className: 'ag-lu-donde' }, h(Renglon, { ancho: 196, max: 16 }, up(e.lugar)), h(Renglon, { ancho: 196, max: 12 }, [e.ciudad, 'Entrada libre'].concat(e.extras.slice(0, 1)).filter(Boolean).join(' · '))),
+        h(LogoUG, { logo: p.logo, size: 42 }))]);
   }
 
   /* ---------- Edición Sonidero ---------- */

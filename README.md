@@ -32,6 +32,9 @@ Cada componente tiene controles para probar sus props en vivo y el botón de tem
 npm install
 npm run storybook        # http://localhost:6006
 npm run build-storybook  # sitio estático en storybook-static/
+
+# con el Storybook corriendo: PNG de 1080×1350 listo para publicar
+npm run exportar -- CartelLucha cartel.png datos.json
 ```
 
 ## Estructura
@@ -47,7 +50,7 @@ src/
 stories/               # páginas de Storybook (MDX) e historias de cada componente
 docs/                  # brand book y guía de uso de cada componente en Markdown
 public/assets/         # logos, motivos SVG y foto base
-scripts/               # build-tokens.mjs y gen-stories.py
+scripts/               # build-tokens.mjs, gen-stories.py, exportar.mjs y lucha/ (arte de la edición Lucha)
 ```
 
 ## Usar los componentes

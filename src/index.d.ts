@@ -57,7 +57,7 @@ export declare function Cempasuchil(props: CempasuchilProps): JSX.Element;
 export interface PanelHUDProps { titulo?: string; meta?: string; tono?: 'agave' | 'rosa' | 'jacaranda' | 'naranja'; children?: React.ReactNode; className?: string; style?: React.CSSProperties; }
 export declare function PanelHUD(props: PanelHUDProps): JSX.Element;
 /** Datos de un meetup; todas las ediciones reciben este mismo objeto. */
-export interface Speaker { nombre: string; alias?: string; tema: string; }
+export interface Speaker { nombre: string; alias?: string; tema: string; /** Solo CartelLucha: la máscara de esta persona. */ mascara?: { tono?: MascaraProps['tono']; motivo?: MascaraProps['motivo'] }; }
 export interface Evento { nombre: string; gancho: string; dia: string; mes: string; fecha: string; hora: string; lugar: string; ciudad?: string; titulo: string; speakers: Speaker[]; extras: string[]; cta: string; agenda: { hora: string; titulo: string }[]; }
 export declare const EVENTO: Evento;
 /** Props comunes de los carteles de edición (540×675 escalables, con la barra de cuatro tintas). */
@@ -73,10 +73,10 @@ export interface FirmaUGProps { logo?: string; extra?: string; className?: strin
 export declare function FirmaUG(props: FirmaUGProps): JSX.Element;
 /** El cartel de la base: hexágonos con la fecha, gancho en Monoton y firma. */
 export declare function CartelCinetico(props: CartelProps): JSX.Element;
-/** Edición lucha libre: speakers como luchadores contra un rival. */
+/** Edición lucha libre en caricatura retrofuturista: uno o dos speakers enmascarados contra el robot bicho. */
 export interface CartelLuchaProps extends CartelProps { rival?: string; lema?: string; funcion?: string; }
 export declare function CartelLucha(props: CartelLuchaProps): JSX.Element;
-/** Máscara de luchador inventada para un speaker. */
+/** Máscara de luchador inventada para un speaker, en caricatura. */
 export interface MascaraProps { tono?: 'rosa' | 'jacaranda' | 'agave' | 'naranja'; motivo?: 'circuito' | 'hexagono' | 'calavera'; nombre?: string; size?: number; className?: string; }
 export declare function Mascara(props: MascaraProps): JSX.Element;
 /** Edición sonidero: cartel fluorescente de baile. */
