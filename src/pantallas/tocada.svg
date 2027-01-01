@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 675" width="1080" height="1350">
+<rect width="540" height="675" fill="#A81558"/>
+<polygon points="270.0,-260.0 677.0,-25.0 677.0,445.0 270.0,680.0 -137.0,445.0 -137.0,-25.0" fill="#B91C64"/>
+<polygon points="270.0,-170.0 599.1,20.0 599.1,400.0 270.0,590.0 -59.1,400.0 -59.1,20.0" fill="#CB2770"/>
+<polygon points="270.0,-80.0 521.1,65.0 521.1,355.0 270.0,500.0 18.9,355.0 18.9,65.0" fill="#DD357E"/>
+<polygon points="270.0,5.0 447.5,107.5 447.5,312.5 270.0,415.0 92.5,312.5 92.5,107.5" fill="#EC498D"/>
+<g transform="translate(506 34) rotate(12) scale(0.95)" fill="#FFD23F" stroke="#180E22" stroke-width="2.6" stroke-linejoin="round"><path d="M-8 12V-14L12 -19V7H8V-10L-4 -7V12Z"/><ellipse cx="-10" cy="13" rx="6.4" ry="5"/><ellipse cx="6" cy="8" rx="6.4" ry="5"/></g>
+<g transform="translate(474 76) rotate(-10) scale(0.7)" fill="#7FF0DC" stroke="#180E22" stroke-width="2.6" stroke-linejoin="round"><path d="M-8 12V-14L12 -19V7H8V-10L-4 -7V12Z"/><ellipse cx="-10" cy="13" rx="6.4" ry="5"/><ellipse cx="6" cy="8" rx="6.4" ry="5"/></g>
+</svg>

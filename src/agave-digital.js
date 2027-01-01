@@ -4,6 +4,12 @@
  * Escritos con React.createElement (sin JSX), igual que en el sistema de diseño original.
  */
 import React from 'react';
+import { ARENA, BICHO, luchador, mascara } from './lucha/index.js';
+import { PLAZA, PUBLICO, DJ, BAFLE } from './sonidero/index.js';
+import { PUESTO, PULPO } from './rotulo/index.js';
+import { CIUDAD, MINERVA } from './vapor/index.js';
+import { PAGINA, MARCOS, HEROINA, RETRATO, SERVIDOR } from './historieta/index.js';
+import { ESCRITORIO, TOCADA } from './pantallas/index.js';
   var R = React, h = R.createElement;
   var uid = 0;
   function useUid(prefix) { var r = R.useRef(null); if (r.current === null) r.current = (prefix || 'ag') + (++uid); return r.current; }
@@ -380,140 +386,235 @@ import React from 'react';
         h(FirmaUG, { logo: p.logo, extra: e.nombre }))]);
   }
 
-  /* ---------- Edición Lucha libre ---------- */
+  /* ---------- Piezas compartidas por las ediciones ---------- */
+  // Un renglón que crece hasta llenar `ancho` sin pasar de `max`: un nombre largo se achica en vez de encimarse.
+  function Renglon(p) {
+    var ref = R.useRef(null), texto = String(p.children);
+    R.useLayoutEffect(function () {
+      var el = ref.current, vivo = true;
+      function ajusta() {
+        if (!vivo || !el) return;
+        el.style.fontSize = '100px';
+        el.style.fontSize = Math.min(p.max, Math.floor(p.ancho / el.offsetWidth * 1000) / 10) + 'px';
+      }
+      ajusta();
+      document.fonts.ready.then(ajusta);
+      document.fonts.addEventListener('loadingdone', ajusta);
+      return function () { vivo = false; document.fonts.removeEventListener('loadingdone', ajusta); };
+    }, [texto, p.ancho, p.max]);
+    return h('div', { className: cx('ag-rg', p.className), style: { fontSize: p.max } }, h('span', { ref: ref }, texto));
+  }
+  // Un bloque de varios renglones que achica la letra hasta caber en el alto que le toca.
+  function Bloque(p) {
+    var ref = R.useRef(null);
+    R.useLayoutEffect(function () {
+      var el = ref.current, vivo = true;
+      function ajusta() {
+        if (!vivo || !el) return;
+        for (var t = p.max; t >= p.min; t -= 0.5) { el.style.fontSize = t + 'px'; if (el.scrollHeight <= el.clientHeight) return; }
+      }
+      ajusta();
+      document.fonts.ready.then(ajusta);
+      document.fonts.addEventListener('loadingdone', ajusta);
+      return function () { vivo = false; document.fonts.removeEventListener('loadingdone', ajusta); };
+    });
+    return h('div', { ref: ref, className: p.className, style: { fontSize: p.max } }, p.children);
+  }
+  // Los datos del meetup, siempre en el mismo lugar: cuándo, dónde y logo. Cada edición le pone su color.
+  function Pie(p) {
+    var e = p.e;
+    return h('div', { className: 'ag-pie' },
+      h('div', { className: 'ag-pie-cuando' }, h(Renglon, { ancho: 232, max: 30 }, up(e.fecha + ' · ' + e.hora))),
+      h('div', { className: 'ag-pie-donde' }, h(Renglon, { ancho: 196, max: 16 }, up(e.lugar)), h(Renglon, { ancho: 196, max: 12 }, [e.ciudad, 'Entrada libre'].concat(e.extras.slice(0, 1)).filter(Boolean).join(' · '))),
+      h(LogoUG, { logo: p.logo, size: 42 }));
+  }
+  function Capas(p) { return p.src.map(function (s) { return h('img', { key: s, src: s, alt: '' }); }); }
+
+  /* ---------- Edición Lucha libre (caricatura retrofuturista) ---------- */
+  var TONOS_MASCARA = ['rosa', 'jacaranda', 'agave', 'naranja'], MOTIVOS = ['circuito', 'hexagono', 'calavera'], PIELES = ['clara', 'media', 'morena', 'oscura'], CUERPOS = ['fuerte', 'agil', 'robusto'];
+  function unoDe(v, lista, def) { return lista.indexOf(v) < 0 ? def : v; }
   function Mascara(p) {
-    var t = p.tono || 'rosa', m = p.motivo || 'circuito';
-    var det = m === 'hexagono' ? [h('polygon', { key: 1, className: 'ag-ms-d1', points: hexPts(80, 40, 22), fill: 'none', strokeWidth: 6 }), h('path', { key: 2, className: 'ag-ms-d2', d: 'M14 110H40M120 110H146', strokeWidth: 6 })]
-      : m === 'calavera' ? [h('g', { key: 1 }, ring(8, 15, 6, 54, 81, 0, 'ag-ms-pet'), ring(8, 15, 6, 106, 81, 0, 'ag-ms-pet'))]
-        : [h('path', { key: 1, className: 'ag-ms-d2', d: 'M80 10V60M80 60L54 36M80 60L106 36', strokeWidth: 7, fill: 'none', strokeLinecap: 'round' }), [[80, 12], [52, 34], [108, 34]].map(function (q, i) { return h('circle', { key: 'c' + i, className: 'ag-ms-d1f', cx: q[0], cy: q[1], r: 7 }); })];
-    return h('svg', { className: cx('ag-ms', 'ag-ms-' + t, p.className), viewBox: '0 0 160 190', style: { width: p.size || 150 }, role: 'img', 'aria-label': 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') },
-      h('path', { className: 'ag-ms-base', d: 'M80 6C128 6 152 44 152 92C152 140 126 184 80 184C34 184 8 140 8 92C8 44 32 6 80 6Z', strokeWidth: 5 }),
-      det,
-      h('path', { className: 'ag-ms-eye', d: 'M30 78C40 64 64 64 72 84C60 96 40 96 30 78Z', strokeWidth: 4 }), h('path', { className: 'ag-ms-eye', d: 'M130 78C120 64 96 64 88 84C100 96 120 96 130 78Z', strokeWidth: 4 }),
-      m === 'calavera' ? null : [h('circle', { key: 'p1', className: 'ag-ms-pup', cx: 54, cy: 81, r: 7 }), h('circle', { key: 'p2', className: 'ag-ms-pup', cx: 106, cy: 81, r: 7 })],
-      h('path', { className: 'ag-ms-eye', d: 'M52 134Q80 152 108 134Q102 160 80 162Q58 160 52 134Z', strokeWidth: 4 }));
+    return h('span', { className: cx('ag-ms', p.className), style: { width: p.size || 150 }, role: 'img', 'aria-label': 'Máscara' + (p.nombre ? ' de ' + p.nombre : '') },
+      h(Capas, { src: mascara(unoDe(p.tono, TONOS_MASCARA, 'rosa'), unoDe(p.motivo, MOTIVOS, 'circuito'), unoDe(p.piel, PIELES, 'media')) }));
+  }
+  function Marquesina(p) {
+    var focos = [];
+    for (var i = 0; i < 17; i++) { focos.push([62 + i * 26, 23]); focos.push([62 + i * 26, 101]); }
+    return h('div', { className: 'ag-lu-marq' },
+      h('svg', { width: 540, height: 124, viewBox: '0 0 540 124', 'aria-hidden': true },
+        h('polygon', { className: 'ag-lu-m1', points: '46,12 494,12 526,62 494,112 46,112 14,62' }),
+        h('polygon', { className: 'ag-lu-m2', points: '54,32 486,32 505,62 486,92 54,92 35,62' }),
+        focos.map(function (q, k) { return h('circle', { key: k, className: (k >> 1) % 2 ? 'ag-lu-f2' : 'ag-lu-f1', cx: q[0], cy: q[1], r: 4 }); })),
+      h(Renglon, { className: 'ag-lu-tit', ancho: 386, max: 56 }, up(p.texto)));
   }
   function CartelLucha(p) {
-    var e = ev(p), sp = e.speakers.slice(0, 2), tonos = ['rosa', 'jacaranda'], mot = ['circuito', 'hexagono'];
-    return Lienzo(p, 'ag-lu', [
-      h('div', { key: 1, className: 'ag-lu-band' }, 'ARENA ' + up(e.lugar) + ' · ' + up(e.ciudad)),
-      h('div', { key: 2, className: 'ag-lu-sub' }, '¡¡ESTE ' + up(e.fecha) + '!!'),
-      h('div', { key: 3, className: 'ag-lu-tit' }, p.funcion || 'FUNCIÓN ESTELAR'),
-      h('div', { key: 4, className: 'ag-lu-ring' }, sp.map(function (s, i) {
-        return [i ? h('div', { key: 'y', className: 'ag-lu-y' }, '&') : null,
-          h('div', { key: s.nombre, className: 'ag-lu-sp' }, h(Mascara, { tono: tonos[i], motivo: mot[i], nombre: s.nombre }), h('div', { className: 'ag-lu-n' }, up(s.nombre)), h('div', { className: 'ag-lu-a' }, '"' + up(s.alias) + '" · ' + up(s.tema.split('·').pop())))];
+    var e = ev(p), sp = e.speakers.slice(0, 2), defs = [{ tono: 'rosa', motivo: 'circuito' }, { tono: 'jacaranda', motivo: 'hexagono' }];
+    var gente = sp.map(function (s, i) {
+      var m = s.luchador || {};
+      return { s: s, lado: i ? 'der' : 'izq', tono: unoDe(m.tono, TONOS_MASCARA, defs[i].tono), motivo: unoDe(m.motivo, MOTIVOS, defs[i].motivo), cuerpo: unoDe(m.cuerpo, CUERPOS, 'fuerte'), piel: unoDe(m.piel, PIELES, 'media'), trenza: !!m.trenza };
+    });
+    return Lienzo(p, cx('ag-lu', gente.length === 1 && 'ag-lu-solo'), [
+      h('img', { key: 'a', className: 'ag-lu-arena', src: ARENA, alt: '' }),
+      h(Marquesina, { key: 'm', texto: p.funcion || 'FUNCIÓN ESTELAR' }),
+      h('img', { key: 'b', className: 'ag-lu-bicho', src: BICHO, alt: '' }),
+      h('svg', { key: 'c', className: 'ag-lu-cuerdas', width: 540, height: 130, viewBox: '0 0 540 130', 'aria-hidden': true }, CUATRO.map(function (c, i) {
+        var d = 'M-6 ' + (10 + i * 27) + 'Q270 ' + (24 + i * 27) + ' 546 ' + (10 + i * 27);
+        return h('g', { key: c }, h('path', { className: 'ag-lu-c0', d: d }), h('path', { className: 'ag-lu-c-' + c, d: d }));
       })),
-      h('div', { key: 5, className: 'ag-lu-vs' }, 'VS.'),
-      h('div', { key: 6, className: 'ag-lu-rival' }, p.rival || 'LOS BUGS'),
-      h('div', { key: 7, className: 'ag-lu-caidas' }, p.lema || 'A 2 DE 3 CAÍDAS SIN LÍMITE DE DEPLOYS'),
-      h('div', { key: 8, className: 'ag-lu-foot' }, [e.hora, 'ENTRADA LIBRE'].concat(e.extras.slice(0, 1)).map(up).join(' · '))]);
+      gente.map(function (g) { return h('div', { key: 'l' + g.lado, className: 'ag-lu-l ag-lu-' + g.lado, role: 'img', 'aria-label': g.s.nombre + ' con máscara ' + g.tono }, h(Capas, { src: luchador(g.lado, g) })); }),
+      h('div', { key: 'n', className: 'ag-lu-placas' }, gente.map(function (g) {
+        return h('div', { key: g.lado, className: cx('ag-lu-placa', 'ag-lu-p-' + g.tono) },
+          h(Renglon, { className: 'ag-lu-n', ancho: gente.length > 1 ? 222 : 440, max: 31 }, up(g.s.nombre)),
+          h(Renglon, { className: 'ag-lu-a', ancho: gente.length > 1 ? 222 : 440, max: 12.5 }, [g.s.alias && '“' + g.s.alias + '”', g.s.tema.split('·').pop().trim()].filter(Boolean).join(' · ')));
+      })),
+      h('div', { key: 'v', className: 'ag-lu-vs' }, h('span', null, 'VS.'), h(Renglon, { className: 'ag-lu-rival', ancho: 400, max: 46 }, up(p.rival || 'LOS BUGS'))),
+      h(Renglon, { key: 'k', className: 'ag-lu-lema', ancho: 500, max: 13.5 }, up(p.lema || 'A 2 DE 3 CAÍDAS SIN LÍMITE DE DEPLOYS')),
+      h(Pie, { key: 'f', e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Sonidero ---------- */
+  /* ---------- Edición Sonidero (caricatura retrofuturista) ---------- */
   function CartelSonidero(p) {
-    var e = ev(p);
+    var e = ev(p), sp = e.speakers.slice(0, 2), resto = e.nombre.replace(/^meetup\s*/i, '');
     return Lienzo(p, 'ag-so', [
-      h('div', { key: 'r', className: 'ag-so-rays' }), h('div', { key: 'g', className: 'ag-so-glow' }),
-      h('div', { key: 1, className: 'ag-so-strip ag-so-top' }, 'AWS USER GROUP JALISCO PRESENTA'),
-      h('div', { key: 2, className: 'ag-so-star', style: { clipPath: starPts(12, 0.78) } }, h('span', null, up(e.gancho))),
-      h('div', { key: 3, className: 'ag-so-t1' }, 'GRAN', h('br'), 'MEETUP'),
-      h('div', { key: 4, className: 'ag-so-t2' }, up(e.nombre.replace(/^meetup\s*/i, ''))),
-      h('div', { key: 5, className: 'ag-so-box' }, h('div', { className: 'ag-so-k' }, 'con la participación especial de'),
-        e.speakers.slice(0, 2).map(function (s) { return h('div', { key: s.nombre }, h('div', { className: 'ag-so-n' }, s.nombre), h('div', { className: 'ag-so-r' }, up(s.tema))); })),
-      h(CalaveraGlyph, { key: 'c1', className: 'ag-so-cal ag-so-cal-l' }), h(CalaveraGlyph, { key: 'c2', className: 'ag-so-cal ag-so-cal-r' }),
-      h('div', { key: 6, className: 'ag-so-strip ag-so-date' }, up([e.fecha, e.hora, e.lugar].join(' · '))),
-      h('div', { key: 7, className: 'ag-so-strip ag-so-extra' }, up(['Entrada libre'].concat(e.extras).join(' · ')))]);
+      h('img', { key: 'z', className: 'ag-so-plaza', src: PLAZA, alt: '' }),
+      h('div', { key: 1, className: 'ag-so-top' }, 'AWS USER GROUP JALISCO PRESENTA'),
+      h(Renglon, { key: 2, className: 'ag-so-t1', ancho: 496, max: 66 }, up(p.titular || 'GRAN MEETUP')),
+      h('img', { key: 'b1', className: 'ag-so-bafle ag-so-izq', src: BAFLE, alt: '' }), h('img', { key: 'b2', className: 'ag-so-bafle ag-so-der', src: BAFLE, alt: '' }),
+      resto ? h('div', { key: 3, className: 'ag-so-t2' }, h(Renglon, { ancho: 330, max: 32 }, up(resto))) : null,
+      h('img', { key: 'd', className: 'ag-so-dj', src: DJ, alt: 'Robot DJ con penacho de agave en la consola' }),
+      h('div', { key: 4, className: 'ag-so-star' }, h('i', { style: { clipPath: starPts(13, 0.8) } }), h('i', { className: 'b', style: { clipPath: starPts(13, 0.8) } }),
+        h('div', null, up(e.gancho).split(/\s+/).slice(0, 3).map(function (w, i) { return h(Renglon, { key: i, ancho: 78, max: 25 }, w); }))),
+      h('img', { key: 'p', className: 'ag-so-publico', src: PUBLICO, alt: '' }),
+      h('div', { key: 5, className: 'ag-so-gente' }, h('div', { className: 'ag-so-k' }, sp.length ? 'CON LA PARTICIPACIÓN ESPECIAL DE' : up(e.cta)),
+        (sp.length ? sp : [{ nombre: e.titulo.split(':').pop().trim(), tema: e.titulo.split(':').length > 1 ? e.titulo.split(':')[0] : 'AWS User Group Jalisco' }]).map(function (s) { return h('div', { key: s.nombre, className: 'ag-so-sp' }, h(Renglon, { className: 'ag-so-n', ancho: 480, max: 25 }, up(s.nombre)), h(Renglon, { className: 'ag-so-r', ancho: 480, max: 12.5 }, s.tema)); })),
+      h(Pie, { key: 6, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Messenger ---------- */
+  /* ---------- Edición Messenger (caricatura retrofuturista) ---------- */
   function VentanaMessenger(p) {
-    var e = ev(p), yo = p.pregunta || '¿y hay pizza o q?';
+    var e = ev(p), sp = e.speakers.slice(0, 2), yo = p.pregunta || '¿y hay pizza o q?';
     var msgs = p.mensajes || [
-      { de: 'UG Jalisco', txt: up(e.gancho) + ' ' + e.nombre + ' ' + e.hora + ' en ' + e.lugar },
+      { de: 'UG Jalisco', grande: e.gancho, txt: e.nombre + ', ' + e.hora + ' en ' + e.lugar.split('·')[0].trim() },
       { zumbido: true },
       { de: 'tú', txt: yo },
-      { de: 'UG Jalisco', txt: e.extras.join(' + ').toLowerCase() + ' + ' + e.titulo.toLowerCase() },
+      { de: 'UG Jalisco', txt: e.extras.concat(e.titulo).join(' + ').toLowerCase() },
       { de: 'UG Jalisco', txt: e.cta.toLowerCase() + ', quedan pocos lugares' }];
-    return Lienzo(p, 'ag-ms-bg', [
-      h('div', { key: 'sh', className: 'ag-me-w ag-me-shake' }),
+    var avisos = sp.length ? sp.map(function (s) { return { n: s.nombre, t: s.tema, d: 'acaba de iniciar sesión' }; }) : [{ n: 'UG Jalisco', t: e.titulo, d: 'acaba de iniciar sesión' }];
+    return Lienzo(p, 'ag-me', [
+      h('img', { key: 'z', className: 'ag-me-fondo', src: ESCRITORIO, alt: '' }),
+      h('div', { key: 's1', className: 'ag-me-w ag-me-s1' }), h('div', { key: 's2', className: 'ag-me-w ag-me-s2' }),
       h('div', { key: 'w', className: 'ag-me-w' },
-        h('div', { className: 'ag-me-hd' }, h('span', null, '~*UG JaLiScO*~ · Conversación'), h('b', null, h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, 'x'))),
+        h('div', { className: 'ag-me-hd' }, h('span', null, '~*UG JaLiScO*~ · Conversación'), h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, '×')),
         h('div', { className: 'ag-me-tl' }, ['Invitar', 'Enviar archivos', 'Zumbido', 'Juegos'].map(function (t) { return h('span', { key: t }, t); })),
-        h('div', { className: 'ag-me-who' }, h('div', { className: 'ag-me-av' }, h(CalaveraGlyph)),
-          h('div', null, h('b', null, '~*UG JaLiScO*~ ♥ ¡' + e.gancho.replace(/[¡!]/g, '').toLowerCase() + '!'), h('div', { className: 'ag-me-on' }, '● Conectado'), h('div', { className: 'ag-me-mut' }, 'Escuchando: ' + e.titulo))),
-        h('div', { className: 'ag-me-log' }, msgs.map(function (m, i) {
-          return m.zumbido ? h('div', { key: i, className: 'ag-me-sys' }, 'UG Jalisco te ha enviado un zumbido.')
-            : h('div', { key: i, className: 'ag-me-msg' }, h('div', { className: 'ag-me-mut' }, h('b', { className: m.de === 'tú' ? 'yo' : null }, m.de), m.de === 'tú' ? ' dices:' : ' dice:'), m.txt);
-        })),
+        h('div', { className: 'ag-me-who' }, h(Renglon, { ancho: 470, max: 19 }, '~*UG JaLiScO*~ ♥ ' + e.gancho.toLowerCase()), h(Renglon, { className: 'ag-me-mut', ancho: 470, max: 12.5 }, '♪ Escuchando: ' + e.titulo)),
+        h('div', { className: 'ag-me-cuerpo' },
+          h(Bloque, { className: 'ag-me-log', max: 15.5, min: 8 }, msgs.map(function (m, i) {
+            if (m.zumbido) return h('div', { key: i, className: 'ag-me-sys' }, '¡UG Jalisco te envió un zumbido!');
+            return h('div', { key: i, className: 'ag-me-msg' }, h('div', { className: cx('ag-me-de', m.de === 'tú' && 'yo') }, m.de + (m.de === 'tú' ? ' dices:' : ' dice:')),
+              m.grande ? h(Renglon, { className: 'ag-me-gr', ancho: 330, max: 42 }, up(m.grande)) : null, m.txt ? h('div', null, m.txt) : null);
+          })),
+          h('div', { className: 'ag-me-fotos' },
+            h('div', { className: 'ag-me-av' }, h('img', { src: DJ, alt: 'Foto de perfil del UG: el robot DJ' })), h('div', { className: 'ag-me-on' }, 'Conectado'),
+            h('div', { className: 'ag-me-av ag-me-tu' }, h('img', { src: PULPO, alt: 'Tu foto de perfil: el pulpo taquero' })))),
         h('div', { className: 'ag-me-in' }, h('div', null, 'Escribe un mensaje...'), h('b', null, 'Enviar'))),
-      e.speakers[0] ? h('div', { key: 't', className: 'ag-me-toast' }, h(CempasuchilGlyph), h('div', null, h('b', null, e.speakers[0].nombre), h('br'), 'acaba de iniciar sesión.')) : null]);
+      h('div', { key: 't', className: 'ag-me-avisos' }, avisos.map(function (v) {
+        return h('div', { key: v.n, className: 'ag-me-toast' },
+          h('svg', { width: 34, height: 38, viewBox: '0 0 34 38', 'aria-hidden': true }, h('path', { d: 'M3 35Q3 20 17 20T31 35Z' }), h('circle', { cx: 17, cy: 11, r: 8.5 })),
+          h('div', null, h(Renglon, { ancho: 182, max: 16 }, v.n), h(Renglon, { className: 'ag-me-tema', ancho: 182, max: 12.5 }, v.t), h(Renglon, { className: 'ag-me-mut', ancho: 182, max: 11 }, v.d)));
+      })),
+      h(Pie, { key: 'f', e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Reproductor ---------- */
+  /* ---------- Edición Reproductor (caricatura retrofuturista) ---------- */
+  var BOTONES = { Anterior: 'M5 4V16M17 4L8 10L17 16Z', Reproducir: 'M6 3.5L17 10L6 16.5Z', Pausa: 'M7 4V16M13 4V16', Detener: 'M5 5H15V15H5Z', Siguiente: 'M15 4V16M3 4L12 10L3 16Z' };
   function Reproductor(p) {
-    var e = ev(p), ag = e.agenda, a = p.actual == null ? Math.min(3, ag.length - 1) : p.actual;
-    var bars = [40, 72, 55, 90, 64, 80, 46, 98, 70, 52, 84, 60, 36, 74, 58, 88, 44, 66, 30, 50, 24];
+    var e = ev(p), ag = (e.agenda.length ? e.agenda : [{ hora: e.hora, titulo: e.titulo }]).slice(0, 7), a = Math.min(p.actual == null ? 3 : p.actual, ag.length - 1);
+    var bars = [4, 7, 5, 9, 6, 8, 5, 10, 7, 5, 8, 6, 4, 7, 6, 9, 4, 6];
     return Lienzo(p, 'ag-rp', [
-      h('div', { key: 1, className: 'ag-rp-head' }, h('div', null, h('div', { className: 'ag-rp-k' }, 'AWS USER GROUP JALISCO'), h('div', { className: 'ag-rp-t' }, up(e.gancho)), h('div', { className: 'ag-rp-s' }, e.nombre + ' · ponle play')), h(CalaveraGlyph, { className: 'ag-rp-cal' })),
-      h('div', { key: 2, className: 'ag-rp-skin', style: { top: 214 } }, h('div', { className: 'ag-rp-tb' }, h('span', null, 'REPRODUCTOR AGAVE')),
-        h('div', { className: 'ag-rp-lcd' }, h('div', null, h('div', { className: 'ag-rp-time' }, e.hora.replace(/\s*[AP]M/i, '').padStart(5, '0')), h('div', { className: 'ag-rp-meta' }, (/PM/i.test(e.hora) ? 'PM' : 'AM') + ' · 128kbps · 44kHz')),
-          h('div', { className: 'ag-rp-viz-w' }, h('div', { className: 'ag-rp-marq' }, '*** ' + (a + 1) + '. ' + up(ag[a].titulo) + ' ***'), h('div', { className: 'ag-rp-viz' }, bars.map(function (b, i) { return h('s', { key: i, style: { height: b + '%' } }); })))),
-        h('div', { className: 'ag-rp-btns' }, ['|◄', '►', '❚❚', '■', '►|'].map(function (b) { return h('b', { key: b }, b); }), h('b', { className: 'ag-rp-rsvp' }, 'RSVP')),
-        h('div', { className: 'ag-rp-sl' })),
-      h('div', { key: 3, className: 'ag-rp-skin', style: { top: 428 } }, h('div', { className: 'ag-rp-tb' }, h('span', null, up('Lista · ' + e.fecha + ' · ' + e.lugar))),
-        h('div', { className: 'ag-rp-pl' }, ag.map(function (t, i) { return h('div', { key: i, className: i === a ? 'on' : null }, (i + 1) + '. ' + t.titulo, h('i', null, t.hora)); })))]);
+      h('img', { key: 'z', className: 'ag-rp-fondo', src: TOCADA, alt: '' }),
+      h('div', { key: 1, className: 'ag-rp-head' }, h('div', { className: 'ag-rp-k' }, 'AWS USER GROUP JALISCO'), h(Renglon, { className: 'ag-rp-t', ancho: 420, max: 54 }, up(e.gancho)), h(Renglon, { className: 'ag-rp-s', ancho: 420, max: 16 }, e.nombre + ' · ponle play')),
+      h('div', { key: 2, className: 'ag-rp-skin' },
+        h('div', { className: 'ag-rp-disco' }, h('img', { className: 'ag-rp-plaza', src: PLAZA, alt: '' }), h('img', { className: 'ag-rp-dj', src: DJ, alt: 'Portada: el robot DJ en la consola' })),
+        h('div', { className: 'ag-rp-der' },
+          h('div', { className: 'ag-rp-lcd' },
+            h('div', { className: 'ag-rp-hora' }, h('div', { className: 'ag-rp-time' }, e.hora.replace(/\s*[AP]M/i, '').padStart(5, '0')), h('div', { className: 'ag-rp-meta' }, /AM/i.test(e.hora) ? 'AM' : 'PM')),
+            h(Renglon, { className: 'ag-rp-marq', ancho: 262, max: 21 }, '♪ ' + (a + 1) + '. ' + ag[a].titulo),
+            h('div', { className: 'ag-rp-viz' }, bars.map(function (b, i) { return h('s', { key: i, style: { height: b * 4 - 1 } }); }))),
+          h('div', { className: 'ag-rp-sl' }, h('i', { style: { left: (100 * (a + 0.5) / ag.length) + '%' } })),
+          h('div', { className: 'ag-rp-btns' }, Object.keys(BOTONES).map(function (b) { return h('svg', { key: b, className: b === 'Reproducir' ? 'on' : null, viewBox: '0 0 20 20', 'aria-hidden': true }, h('path', { d: BOTONES[b] })); })))),
+      h('div', { key: 3, className: 'ag-rp-lista' },
+        h('div', { className: 'ag-rp-tb' }, h('span', null, 'LISTA DE REPRODUCCIÓN'), h('span', null, ag.length + (ag.length === 1 ? ' pista' : ' pistas'))),
+        ag.map(function (t, i) { return h('div', { key: i, className: cx('ag-rp-pi', i === a && 'on') }, h('b', null, i === a ? '►' : i + 1), h(Renglon, { ancho: 380, max: 18 }, t.titulo), h('i', null, t.hora)); })),
+      h(Pie, { key: 4, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Vaporwave ---------- */
-  function agaveSil(x, y, s, cls) {
-    return [[-70, 1], [-45, .9], [-20, 1.1], [0, 1.25], [20, 1.1], [45, .9], [70, 1]].map(function (q, i) {
-      return h('polygon', { key: x + '-' + i, className: cls, points: '-7,0 7,0 0,' + (-60 * q[1]), transform: 'translate(' + x + ' ' + y + ') scale(' + s + ') rotate(' + q[0] + ')' });
-    });
-  }
+  /* ---------- Edición Vaporwave (caricatura retrofuturista) ---------- */
   function CartelVapor(p) {
-    var e = ev(p), sp = e.speakers.slice(0, 2);
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var ventanas = sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim().replace(/^./, up), d: t.concat('AWS User Group Jalisco').join(' · ') }];
+    var ancho = ventanas.length > 1 ? 222 : 470;
     return Lienzo(p, 'ag-vp', [
-      h('div', { key: 's', className: 'ag-vp-sun' }),
-      h('svg', { key: 'a', className: 'ag-vp-ag', width: 540, height: 675 }, agaveSil(56, 446, 1.5, 'ag-vp-a1'), agaveSil(484, 446, 1.8, 'ag-vp-a1'), agaveSil(140, 446, .9, 'ag-vp-a2')),
-      h('div', { key: 'f', className: 'ag-vp-floor' }),
-      h(MinervaGlyph, { key: 'm', hud: true, className: 'ag-vp-min' }),
-      h('div', { key: 1, className: 'ag-vp-wide', style: { top: 34 } }, 'AWS · UG · JALISCO'),
-      sp.map(function (s, i) {
-        return h('div', { key: 'w' + i, className: 'ag-vp-win', style: i ? { right: 22, top: 300 } : { left: 26, top: 78 } },
-          h('div', { className: 'ag-vp-wt' }, h('span', null, s.tema.split('·').pop().trim().toLowerCase().replace(/\s+/g, '_') + (i ? '.txt' : '.exe')), h('span', null, 'x')),
-          h('div', { className: 'ag-vp-wb' }, s.tema, h('br'), h('b', null, s.nombre)));
-      }),
-      h('div', { key: 2, className: 'ag-vp-t' }, e.gancho),
-      h('div', { key: 3, className: 'ag-vp-wide', style: { top: 582 } }, up(e.nombre)),
-      h('div', { key: 4, className: 'ag-vp-d' }, up([e.fecha, e.hora, e.lugar].join(' · ')))]);
+      h('img', { key: 'z', className: 'ag-vp-ciudad', src: CIUDAD, alt: '' }),
+      h('div', { key: 1, className: 'ag-vp-top' }, 'AWS USER GROUP JALISCO'),
+      h('img', { key: 'm', className: 'ag-vp-min', src: MINERVA, alt: 'La Minerva como androide, con lanza de neón, escudo de hexágonos y una lechuza, sobre la glorieta flotante' }),
+      h(Renglon, { key: 2, className: 'ag-vp-t', ancho: 470, max: 68 }, e.gancho),
+      h(Renglon, { key: 3, className: 'ag-vp-n', ancho: 380, max: 16 }, up(e.nombre)),
+      h('div', { key: 4, className: 'ag-vp-vs' }, ventanas.map(function (v, i) {
+        return h('div', { key: i, className: cx('ag-vp-win', i && 'ag-vp-w2') },
+          h('div', { className: 'ag-vp-wt' }, h(Renglon, { ancho: ancho - 62, max: 17 }, v.n.toLowerCase().replace(/\s+/g, '_') + (i ? '.txt' : '.exe')), h('i', null, '_'), h('i', null, '□'), h('i', { className: 'x' }, '×')),
+          h('div', { className: 'ag-vp-wb' }, h(Renglon, { className: 'ag-vp-wn', ancho: ancho, max: 23 }, v.n), h(Renglon, { className: 'ag-vp-wd', ancho: ancho, max: 13 }, v.d)));
+      })),
+      h(Pie, { key: 5, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Historieta ---------- */
+  /* ---------- Edición Historieta (caricatura retrofuturista) ---------- */
   function Historieta(p) {
-    var e = ev(p);
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var dialogo = up(p.dialogo || '¿¡Y si mañana hacemos un agente de IA?!');
+    var capitulos = sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim(), d: t.concat('AWS User Group Jalisco').join(' · ') }];
+    var ancho = capitulos.length > 1 ? 226 : 484;
     return Lienzo(p, 'ag-hi', [
-      h('div', { key: 1, className: 'ag-hi-top' }, h('span', null, p.serie || 'LAS AVENTURAS DEL UG'), h('span', { className: 'ag-hi-num' }, 'NÚM. ' + e.dia + ' · $0')),
-      h('div', { key: 2, className: 'ag-hi-p ag-dots-agave', style: { left: 12, top: 62, width: 250, height: 262 } }, h(MinervaGlyph, { className: 'ag-hi-min' }), h('div', { className: 'ag-hi-cap' }, up(e.ciudad + ', la noche anterior...'))),
-      h('div', { key: 3, className: 'ag-hi-p ag-dots-jacaranda', style: { left: 274, top: 62, width: 254, height: 262 } }, h(CalaveraGlyph, { className: 'ag-hi-cal' }), h('div', { className: 'ag-hi-bub' }, up(p.dialogo || '¿¡Y si mañana hacemos un agente de IA?!'))),
-      h('div', { key: 4, className: 'ag-hi-p ag-dots-naranja', style: { left: 12, top: 336, width: 516, height: 230 } },
-        h('div', { className: 'ag-hi-boom', style: { clipPath: starPts(9, 0.7) } }, h('span', null, up(e.gancho))),
-        h('div', { className: 'ag-hi-side' }, e.speakers.map(function (s, i) { return h('div', { key: i, className: i ? 'alt' : null }, (i ? '+ ' : '') + up(s.tema.replace('·', ':'))); }))),
-      h('div', { key: 5, className: 'ag-hi-foot' }, h('div', null, 'CONTINUARÁ...', h('br'), h('span', null, up([e.fecha, e.hora, e.lugar].join(' · ')))), h(LogoUG, { logo: p.logo, size: 54 }))]);
+      h('img', { key: 'z', className: 'ag-hi-hoja', src: PAGINA, alt: '' }),
+      h('div', { key: 1, className: 'ag-hi-top' }, h(Renglon, { className: 'ag-hi-serie', ancho: 400, max: 35 }, up(p.serie || 'Las aventuras del UG')), h('div', { className: 'ag-hi-num' }, h(Renglon, { ancho: 84, max: 15 }, 'NÚM. ' + e.dia + ' · $0'))),
+      h('div', { key: 2, className: 'ag-hi-v1' }, h('img', { src: SERVIDOR, alt: 'Un servidor caído, convertido en monstruo de cables, marca error 503' })),
+      h('div', { key: 3, className: 'ag-hi-v2' }, h('img', { src: RETRATO, alt: '' })),
+      h('div', { key: 4, className: 'ag-hi-v3' }, h('img', { src: SERVIDOR, alt: '' })),
+      h('img', { key: 'm', className: 'ag-hi-hoja', src: MARCOS, alt: '' }),
+      h('div', { key: 5, className: 'ag-hi-cap' }, h(Renglon, { ancho: 176, max: 13.5 }, up(e.ciudad + ', la noche anterior...'))),
+      h('div', { key: 6, className: 'ag-hi-crash' }, '¡CRASH!'),
+      h('div', { key: 7, className: 'ag-hi-bub', style: { fontSize: Math.min(20, Math.floor(1120 / Math.sqrt(dialogo.length)) / 10) } }, h('svg', { width: 32, height: 26, viewBox: '0 0 32 26', 'aria-hidden': true }, h('path', { d: 'M0 2H6L29 16L4 20H0Z', fill: '#fff' }), h('path', { d: 'M5.5 2L29 16L5.5 19.5', fill: 'none', stroke: '#180e22', strokeWidth: 3.5, strokeLinejoin: 'round' })), h('span', null, dialogo)),
+      h('img', { key: 'h', className: 'ag-hi-ella', src: HEROINA, alt: 'La heroína agave, con capa de pencas y antifaz, le da un puñetazo al servidor' }),
+      h('div', { key: 8, className: 'ag-hi-boom' }, h('i', { style: { clipPath: starPts(23, 0.8) } }), h('i', { className: 'b', style: { clipPath: starPts(23, 0.8) } }), h(Renglon, { ancho: 400, max: 78 }, up(e.gancho))),
+      h('div', { key: 9, className: 'ag-hi-caps' }, capitulos.map(function (c, i) {
+        return h('div', { key: i, className: cx('ag-hi-c', i && 'ag-hi-c2') }, h(Renglon, { className: 'ag-hi-cn', ancho: ancho, max: 30 }, up(c.n)), h(Renglon, { className: 'ag-hi-cd', ancho: ancho, max: 13 }, c.d));
+      })),
+      h('div', { key: 10, className: 'ag-hi-sigue' }, h(Renglon, { ancho: 440, max: 15 }, 'CONTINUARÁ EN: ' + up(e.nombre))),
+      h(Pie, { key: 11, e: e, logo: p.logo })]);
   }
 
-  /* ---------- Edición Rótulo ---------- */
+  /* ---------- Edición Rótulo (caricatura retrofuturista) ---------- */
   function Rotulo(p) {
-    var e = ev(p);
-    var menu = p.menu || e.speakers.map(function (s) { return s.tema.split('·').shift().trim() + ': ' + s.tema.split('·').pop().trim(); }).concat(e.extras.map(function (x) { return x; }));
+    var e = ev(p), sp = e.speakers.slice(0, 2), t = e.titulo.split(':');
+    var platos = p.menu ? p.menu.slice(0, 5).map(function (x) { return { n: x }; })
+      : sp.length ? sp.map(function (s) { var k = s.tema.split('·'); return { n: k.pop().trim(), d: k.concat(s.nombre).map(function (x) { return x.trim(); }).join(' · ') }; })
+      : [{ n: t.pop().trim(), d: t.concat('AWS User Group Jalisco').join(' · ') }];
     return Lienzo(p, 'ag-ro', [
-      h('div', { key: 's', className: 'ag-ro-sign' },
-        h('div', { className: 'ag-ro-k' }, e.nombre),
-        h('div', { className: 'ag-ro-t' }, up(e.gancho)),
-        h('div', { className: 'ag-ro-ab' }, 'ABIERTO DESDE LAS ' + up(e.hora)),
-        h(CalaveraGlyph, { className: 'ag-ro-cal' }), h(CempasuchilGlyph, { className: 'ag-ro-cem' })),
-      h('div', { key: 'm', className: 'ag-ro-mt' }, '~ Menú del día ~'),
-      h('div', { key: 'l', className: 'ag-ro-menu' }, menu.slice(0, 5).map(function (x, i) { return h('div', { key: i }, x, h('i'), h('b', null, '$0')); })),
-      h('div', { key: 'f', className: 'ag-ro-foot' }, up(e.lugar + ' · se aceptan disfraces'), h('br'), h('span', null, e.cta.replace(/^Regístrate/, 'aparta tu lugar')))]);
+      h('img', { key: 'z', className: 'ag-ro-puesto', src: PUESTO, alt: '' }),
+      h(Renglon, { key: 1, className: 'ag-ro-k', ancho: 210, max: 23 }, e.nombre),
+      h(Renglon, { key: 2, className: 'ag-ro-t', ancho: 462, max: 44 }, up(e.gancho)),
+      h('div', { key: 3, className: 'ag-ro-ab' }, h(Renglon, { ancho: 72, max: 16 }, 'ABIERTO'), h(Renglon, { ancho: 72, max: 19 }, up(e.hora))),
+      h('img', { key: 'p', className: 'ag-ro-pulpo', src: PULPO, alt: 'Pulpo taquero con gorro y mandil: corta del trompo, sirve tacos y teclea en su laptop' }),
+      h('div', { key: 4, className: cx('ag-ro-menu', p.menu && 'ag-ro-lista') },
+        h('div', { className: 'ag-ro-mt' }, h('span', null, 'Menú del día')),
+        platos.map(function (x, i) {
+          return h('div', { key: i, className: 'ag-ro-pl' },
+            h('div', { className: 'ag-ro-r' }, h(Renglon, { ancho: 410, max: p.menu ? 16 : 23 }, p.menu ? x.n : up(x.n)), h('i'), h('b', null, '$0')),
+            x.d ? h(Renglon, { className: 'ag-ro-d', ancho: 410, max: 12.5 }, x.d) : null);
+        }),
+        !p.menu && e.extras.length ? h(Renglon, { className: 'ag-ro-x', ancho: 490, max: 13 }, 'De cortesía: ' + e.extras.join(' · ')) : null),
+      h(Pie, { key: 5, e: e, logo: p.logo })]);
   }
 
 export {

@@ -9,3 +9,4 @@ html, body { background: var(--noche); color: var(--ink); font-family: var(--fon
 .sbdocs table tr, .sbdocs table tr:nth-of-type(2n) { background: transparent; }
 .sbdocs table tr:nth-of-type(2n) { background: var(--noche-raised); }
 .sbdocs table th, .sbdocs table td { border-color: var(--hairline); color: var(--ink); }
+.sbdocs li code, .sbdocs p code { white-space: normal; overflow-wrap: anywhere; }
