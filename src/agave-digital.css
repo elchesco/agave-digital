@@ -41,7 +41,7 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 .ag-pol-tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;margin-left:-42px;background:var(--naranja);opacity:.8;transform:rotate(-4deg);z-index:1}
 
 /* ---------- Visor: el visor de cámara de las historias (trazos en cantera, igual en ambos temas) ---------- */
-.ag-vf{position:relative;overflow:hidden;border-radius:var(--radius-sm);background:var(--noche);font-family:var(--font-display);color:var(--cantera)}
+.ag-vf{position:relative;overflow:hidden;border-radius:var(--radius-sm);background:#0d0b1f;font-family:var(--font-display);color:var(--cantera)}
 .ag-vf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ag-vf-grid{position:absolute;inset:0;pointer-events:none;
 background:linear-gradient(90deg,transparent calc(33.33% - 1px),color-mix(in srgb,var(--cantera) 30%,transparent) 0 calc(33.33% + 1px),transparent 0 calc(66.66% - 1px),color-mix(in srgb,var(--cantera) 30%,transparent) 0 calc(66.66% + 1px),transparent 0),
@@ -51,7 +51,7 @@ linear-gradient(180deg,transparent calc(33.33% - 1px),color-mix(in srgb,var(--ca
 .ag-vf-bl{bottom:14px;left:14px;border-right:0;border-top:0}.ag-vf-br{bottom:14px;right:14px;border-left:0;border-top:0}
 .ag-vf-af{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;
 background:linear-gradient(var(--cantera),var(--cantera)) 50% 0/2px 8px no-repeat,linear-gradient(var(--cantera),var(--cantera)) 50% 100%/2px 8px no-repeat,linear-gradient(var(--cantera),var(--cantera)) 0 50%/8px 2px no-repeat,linear-gradient(var(--cantera),var(--cantera)) 100% 50%/8px 2px no-repeat}
-.ag-vf-bar{position:absolute;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px var(--noche)}
+.ag-vf-bar{position:absolute;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:15px;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0d0b1f}
 .ag-vf-top{top:26px}.ag-vf-bot{bottom:26px}
 .ag-vf-rec{display:inline-flex;align-items:center;gap:8px}
 .ag-vf-rec i{width:11px;height:11px;border-radius:50%;background:var(--rec)}
